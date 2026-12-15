@@ -3,24 +3,24 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>BlockBlast — Grid Puzzle</title>
+  <title>BlockSnap — 8×8 Grid Puzzle</title>
   <!-- Telegram Mini App SDK -->
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <!-- AdsGram Rewarded Ad SDK -->
   <script src="https://sad.adsgram.ai/js/sad.min.js"></script>
   <style>
     :root {
-      --bg-top: #4A66C8;
-      --bg-bottom: #2E459E;
-      --board-bg: #1B2442;
-      --board-border: #6E87E6;
-      --cell-empty: #243056;
-      --cell-border: rgba(130, 158, 255, 0.14);
-      --text-primary: #FFFFFF;
-      --text-muted: rgba(255, 255, 255, 0.72);
-      --gold: #FFD13B;
-      --accent-btn: #28C76F;
-      --accent-blue: #3B82F6;
+      --bg-top: #3C56B8;
+      --bg-mid: #2B4096;
+      --bg-bottom: #1D2C6E;
+      --board-shell: #141D3B;
+      --cell-well: #1F2B52;
+      --glass-bg: rgba(16, 24, 54, 0.52);
+      --glass-border: rgba(168, 190, 255, 0.22);
+      --text-main: #FFFFFF;
+      --text-sub: rgba(232, 238, 255, 0.72);
+      --gold: #FFD23F;
+      --emerald: #2ECC71;
     }
 
     * {
@@ -39,15 +39,17 @@
       overflow: hidden;
       overscroll-behavior: none;
       touch-action: none;
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
-      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background:
+        radial-gradient(circle at 50% 18%, rgba(124, 156, 255, 0.28) 0%, transparent 58%),
+        linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 52%, var(--bg-bottom) 100%);
+      color: var(--text-main);
     }
 
     #app {
       width: 100%;
       height: 100%;
-      max-width: 460px;
+      max-width: 450px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
@@ -55,133 +57,146 @@
       padding: max(10px, env(safe-area-inset-top)) 14px max(12px, env(safe-area-inset-bottom));
     }
 
-    /* Top Bar: Crown Best Score + Gear Menu */
+    /* Refined Header */
     .top-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      height: 40px;
+      gap: 8px;
+      height: 42px;
     }
 
-    .crown-box {
+    .best-pill {
       display: flex;
       align-items: center;
-      gap: 6px;
-      font-size: 18px;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      font-size: 15px;
       font-weight: 800;
       color: var(--gold);
-      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.16), 0 4px 12px rgba(8, 13, 34, 0.28);
     }
 
-    .top-actions {
+    .control-group {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
     }
 
-    .gear-btn {
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
-      border: 2px solid rgba(255, 255, 255, 0.25);
-      background: rgba(18, 26, 56, 0.45);
+    .ctrl-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      border: 1px solid var(--glass-border);
+      background: var(--glass-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       color: #fff;
-      font-size: 20px;
+      font-size: 16px;
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      transition: transform 0.12s ease;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.16), 0 4px 10px rgba(8, 13, 34, 0.24);
+      transition: transform 0.12s ease, opacity 0.15s ease, background 0.15s ease;
     }
 
-    .gear-btn:active {
+    .ctrl-btn:active {
       transform: scale(0.92);
     }
 
-    /* Score & Collect Targets Area */
-    .hud-center {
+    .ctrl-btn.off {
+      opacity: 0.48;
+      background: rgba(12, 17, 38, 0.35);
+    }
+
+    /* Score & Targets */
+    .score-section {
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
       margin-top: 2px;
       margin-bottom: 4px;
     }
 
-    .main-score {
-      font-size: 42px;
-      line-height: 1.05;
+    .score-num {
+      font-size: 40px;
+      line-height: 1.04;
       font-weight: 900;
-      letter-spacing: -0.02em;
+      letter-spacing: -0.025em;
       color: #FFFFFF;
-      text-shadow: 0 3px 0 rgba(18, 28, 72, 0.75), 0 6px 14px rgba(0, 0, 0, 0.3);
-      transition: transform 0.14s ease;
+      text-shadow: 0 3px 0 rgba(14, 22, 58, 0.85), 0 8px 18px rgba(6, 10, 28, 0.4);
+      transition: transform 0.14s cubic-bezier(0.2, 1.4, 0.4, 1);
     }
 
-    .main-score.pop {
-      transform: scale(1.16);
+    .score-num.bump {
+      transform: scale(1.15);
     }
 
-    .collect-row {
+    .targets-bar {
       display: flex;
       align-items: center;
-      gap: 18px;
-      margin-top: 4px;
-      min-height: 28px;
+      gap: 14px;
+      margin-top: 5px;
+      min-height: 26px;
     }
 
-    .collect-item {
-      display: flex;
+    .target-chip {
+      display: inline-flex;
       align-items: center;
-      gap: 6px;
-      font-size: 16px;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(13, 20, 46, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 13px;
       font-weight: 800;
       color: #fff;
-      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
     }
 
-    .collect-item.done {
-      color: #6EE7B7;
-    }
-
-    /* Swap Tray Ad Pill */
-    .swap-strip {
+    /* Swap Tray Ad Strip */
+    .swap-row {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
       margin-bottom: 6px;
     }
 
-    .swap-btn {
-      flex: 1;
-      height: 36px;
+    .swap-pill {
+      width: 100%;
+      height: 35px;
       border-radius: 12px;
-      border: 1.5px solid rgba(255, 255, 255, 0.24);
-      background: rgba(16, 24, 54, 0.5);
+      border: 1px solid var(--glass-border);
+      background: var(--glass-bg);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
       color: #fff;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 700;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 7px;
       cursor: pointer;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.14), 0 3px 10px rgba(8, 13, 34, 0.22);
       transition: transform 0.12s ease, opacity 0.2s ease;
     }
 
-    .swap-btn:active:not(:disabled) {
-      transform: scale(0.97);
+    .swap-pill:active:not(:disabled) {
+      transform: scale(0.98);
     }
 
-    .swap-btn:disabled {
-      opacity: 0.45;
+    .swap-pill:disabled {
+      opacity: 0.44;
       cursor: not-allowed;
     }
 
-    .ad-tag {
-      background: linear-gradient(180deg, #FFBE2E 0%, #F59E0B 100%);
-      color: #1E1505;
+    .ad-chip {
+      background: linear-gradient(180deg, #FFD23F 0%, #F59E0B 100%);
+      color: #1A1204;
       font-size: 10px;
       font-weight: 900;
       padding: 2px 6px;
@@ -189,8 +204,8 @@
       letter-spacing: 0.04em;
     }
 
-    /* Canvas Stage */
-    .stage {
+    /* Main Canvas */
+    .canvas-wrap {
       flex: 1;
       width: 100%;
       min-height: 0;
@@ -204,161 +219,161 @@
       touch-action: none;
     }
 
-    /* Callout Banner (RELAXING!, COLLECT!, EXCELLENT!) */
-    .callout-banner {
+    /* Arcade Callout */
+    .callout {
       position: fixed;
-      bottom: max(18px, env(safe-area-inset-bottom));
+      bottom: max(16px, env(safe-area-inset-bottom));
       left: 50%;
-      transform: translateX(-50%) scale(0.9);
-      font-size: 24px;
+      transform: translateX(-50%) scale(0.88);
+      font-size: 22px;
       font-weight: 900;
       font-style: italic;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.05em;
       text-transform: uppercase;
       color: #FFFFFF;
-      text-shadow:
-        0 3px 0 #1B2E7A,
-        0 6px 14px rgba(0, 0, 0, 0.45);
+      text-shadow: 0 3px 0 #162666, 0 8px 18px rgba(0, 0, 0, 0.5);
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.2s ease, transform 0.2s ease;
-      z-index: 20;
+      transition: opacity 0.18s ease, transform 0.22s cubic-bezier(0.2, 1.4, 0.4, 1);
+      z-index: 25;
       white-space: nowrap;
     }
 
-    .callout-banner.show {
+    .callout.visible {
       opacity: 1;
       transform: translateX(-50%) scale(1);
     }
 
     /* Modals */
-    .overlay {
+    .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(10, 15, 34, 0.68);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
+      background: rgba(9, 14, 32, 0.72);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
       display: none;
       align-items: center;
       justify-content: center;
       padding: 20px;
-      z-index: 50;
+      z-index: 60;
     }
 
-    .overlay.active {
+    .modal-backdrop.open {
       display: flex;
     }
 
-    .modal-card {
+    .modal-panel {
       width: 100%;
-      max-width: 350px;
-      background: linear-gradient(180deg, #3B55B8 0%, #253882 100%);
-      border: 2px solid rgba(150, 175, 255, 0.35);
+      max-width: 348px;
+      background: linear-gradient(180deg, #354FA8 0%, #203175 100%);
+      border: 1.5px solid rgba(175, 196, 255, 0.34);
       border-radius: 26px;
       padding: 22px 18px;
       text-align: center;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), 0 24px 56px rgba(4, 8, 22, 0.65);
     }
 
-    .modal-card h2 {
-      font-size: 24px;
+    .modal-panel h2 {
+      font-size: 22px;
       font-weight: 900;
+      letter-spacing: 0.01em;
       margin-bottom: 6px;
-      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+      text-shadow: 0 2px 6px rgba(0,0,0,0.35);
     }
 
-    .modal-card p {
-      font-size: 14px;
-      color: rgba(255, 255, 255, 0.82);
+    .modal-panel p {
+      font-size: 13.5px;
+      color: var(--text-sub);
+      line-height: 1.45;
       margin-bottom: 16px;
-      line-height: 1.4;
     }
 
-    .score-summary {
+    .stats-grid {
       display: flex;
       gap: 10px;
       margin-bottom: 16px;
     }
 
-    .sum-box {
+    .stat-card {
       flex: 1;
-      background: rgba(17, 25, 56, 0.55);
-      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(13, 20, 46, 0.56);
+      border: 1px solid rgba(255,255,255,0.12);
       border-radius: 16px;
       padding: 10px;
     }
 
-    .sum-lbl {
-      font-size: 11px;
-      text-transform: uppercase;
+    .stat-label {
+      font-size: 10.5px;
       font-weight: 700;
-      color: rgba(255, 255, 255, 0.65);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-sub);
     }
 
-    .sum-val {
+    .stat-number {
       font-size: 22px;
       font-weight: 900;
       color: var(--gold);
       margin-top: 2px;
     }
 
-    .btn-col {
+    .action-stack {
       display: flex;
       flex-direction: column;
       gap: 10px;
     }
 
-    .btn-green {
+    .btn-primary-green {
       width: 100%;
-      padding: 14px;
+      padding: 13.5px 14px;
       border-radius: 16px;
       border: none;
       background: linear-gradient(180deg, #34D399 0%, #059669 100%);
       color: #fff;
-      font-size: 15px;
+      font-size: 14.5px;
       font-weight: 800;
       cursor: pointer;
-      box-shadow: 0 4px 0 #065F46;
+      box-shadow: 0 4px 0 #065F46, 0 8px 18px rgba(5, 150, 105, 0.35);
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
     }
 
-    .btn-green:active {
+    .btn-primary-green:active {
       transform: translateY(2px);
       box-shadow: 0 2px 0 #065F46;
     }
 
-    .btn-blue {
+    .btn-glass {
       width: 100%;
-      padding: 13px;
+      padding: 12.5px 14px;
       border-radius: 16px;
-      border: 1.5px solid rgba(255, 255, 255, 0.25);
-      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255,255,255,0.22);
+      background: rgba(255,255,255,0.12);
       color: #fff;
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 700;
       cursor: pointer;
     }
 
-    .btn-blue:active {
+    .btn-glass:active {
       transform: scale(0.98);
     }
 
-    .ad-bar-track {
+    .progress-track {
       width: 100%;
-      height: 9px;
-      background: rgba(15, 22, 48, 0.6);
-      border-radius: 99px;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(12, 18, 40, 0.65);
       overflow: hidden;
       margin: 12px 0 8px;
     }
 
-    .ad-bar-fill {
+    .progress-fill {
       width: 0%;
       height: 100%;
-      background: linear-gradient(90deg, #FFD13B 0%, #34D399 100%);
+      background: linear-gradient(90deg, #FFD23F 0%, #34D399 100%);
       transition: width 0.08s linear;
     }
   </style>
@@ -367,97 +382,101 @@
   <div id="app">
     <!-- Top Bar -->
     <div class="top-bar">
-      <div class="crown-box">
+      <div class="best-pill">
         <span>👑</span>
-        <span id="crownBest">0</span>
+        <span id="bestScoreTxt">0</span>
       </div>
 
-      <div class="top-actions">
-        <button class="gear-btn" id="soundToggle" title="Sound">🔊</button>
-        <button class="gear-btn" id="settingsBtn" title="Settings & Restart">⚙</button>
+      <div class="control-group">
+        <button class="ctrl-btn" id="musicBtn" title="Ambient Music">♪</button>
+        <button class="ctrl-btn" id="sfxBtn" title="Sound Effects">🔊</button>
+        <button class="ctrl-btn" id="vibroBtn" title="Vibration">📳</button>
+        <button class="ctrl-btn" id="menuBtn" title="Game Menu">⚙</button>
       </div>
     </div>
 
-    <!-- Main Score + Collect Targets -->
-    <div class="hud-center">
-      <div class="main-score" id="mainScore">0</div>
-      <div class="collect-row" id="collectRow">
-        <div class="collect-item" id="targetStarBox" style="display:none;">
+    <!-- Main Score & Targets -->
+    <div class="score-section">
+      <div class="score-num" id="scoreTxt">0</div>
+      <div class="targets-bar">
+        <div class="target-chip" id="starChip" style="display:none;">
           <span>⭐</span>
-          <span id="targetStarCount">0</span>
+          <span id="starRemTxt">0</span>
         </div>
-        <div class="collect-item" id="targetGemBox" style="display:none;">
+        <div class="target-chip" id="gemChip" style="display:none;">
           <span>✳️</span>
-          <span id="targetGemCount">0</span>
+          <span id="gemRemTxt">0</span>
         </div>
       </div>
     </div>
 
-    <!-- Optional Per-Game Swap Tray Ad Button -->
-    <div class="swap-strip">
-      <button class="swap-btn" id="swapBtn">
-        <span>↻ Swap Blocks (<span id="swapLeft">2/2</span>)</span>
-        <span class="ad-tag" id="swapTag">AD</span>
+    <!-- Swap Blocks Ad Pill -->
+    <div class="swap-row">
+      <button class="swap-pill" id="swapTrayBtn">
+        <span>↻ Swap Blocks (<span id="swapCountTxt">2/2</span>)</span>
+        <span class="ad-chip" id="swapChipTxt">AD</span>
       </button>
     </div>
 
     <!-- Game Canvas -->
-    <div class="stage">
+    <div class="canvas-wrap">
       <canvas id="gameCanvas"></canvas>
     </div>
   </div>
 
-  <!-- Dynamic Callout -->
-  <div class="callout-banner" id="calloutBanner">RELAXING!</div>
+  <!-- Callout Banner -->
+  <div class="callout" id="calloutTxt">RELAXING!</div>
 
-  <!-- Game Over / Revive Modal -->
-  <div class="overlay" id="gameOverModal">
-    <div class="modal-card">
-      <h2 id="goHeading">NO SPACE LEFT</h2>
-      <p id="goSubtext">Save your streak or start a fresh board.</p>
-      <div class="score-summary">
-        <div class="sum-box">
-          <div class="sum-lbl">Score</div>
-          <div class="sum-val" id="goScoreVal">0</div>
+  <!-- Game Over / 2-Revive Modal -->
+  <div class="modal-backdrop" id="gameOverModal">
+    <div class="modal-panel">
+      <h2 id="goTitle">NO SPACE LEFT</h2>
+      <p id="goDesc">Clear the center 3×3 to save your run.</p>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Score</div>
+          <div class="stat-number" id="goScoreTxt">0</div>
         </div>
-        <div class="sum-box">
-          <div class="sum-lbl">Best</div>
-          <div class="sum-val" id="goBestVal">0</div>
+        <div class="stat-card">
+          <div class="stat-label">Best</div>
+          <div class="stat-number" id="goBestTxt">0</div>
         </div>
       </div>
-      <div class="btn-col">
-        <button class="btn-green" id="reviveAdBtn">
-          <span>Clear Center 3×3 & Continue</span>
-          <span class="ad-tag">AD • 1/GAME</span>
+      <div class="action-stack">
+        <button class="btn-primary-green" id="reviveActionBtn">
+          <span id="reviveLabel">Clear Center 3×3 & Continue</span>
+          <span class="ad-chip" id="reviveQuotaBadge">AD • 2 LEFT</span>
         </button>
-        <button class="btn-blue" id="shareScoreBtn">Share Score on Telegram</button>
-        <button class="btn-blue" id="playAgainBtn">New Game</button>
+        <button class="btn-glass" id="shareActionBtn">Share Score on Telegram</button>
+        <button class="btn-glass" id="newMatchActionBtn">Start New Game</button>
       </div>
     </div>
   </div>
 
-  <!-- Settings Modal -->
-  <div class="overlay" id="settingsModal">
-    <div class="modal-card">
-      <h2>GAME MENU</h2>
-      <p>Customize sound effects or restart your current match.</p>
-      <div class="btn-col">
-        <button class="btn-blue" id="menuSoundBtn">Sound: ON</button>
-        <button class="btn-green" id="menuRestartBtn">Restart Match</button>
-        <button class="btn-blue" id="menuCloseBtn">Resume</button>
+  <!-- Settings Menu Modal -->
+  <div class="modal-backdrop" id="menuModal">
+    <div class="modal-panel">
+      <h2>GAME SETTINGS</h2>
+      <p>Toggle music, sound effects, vibration, or start a fresh match.</p>
+      <div class="action-stack">
+        <button class="btn-glass" id="menuMusicToggle">Music: ON</button>
+        <button class="btn-glass" id="menuSfxToggle">Sound Effects: ON</button>
+        <button class="btn-glass" id="menuVibroToggle">Vibration: ON</button>
+        <button class="btn-primary-green" id="menuRestartBtn">Restart Match</button>
+        <button class="btn-glass" id="menuResumeBtn">Resume</button>
       </div>
     </div>
   </div>
 
-  <!-- Rewarded Ad Preview Modal (Used when AdsGram ID is not yet set) -->
-  <div class="overlay" id="adModal">
-    <div class="modal-card">
-      <h2>SPONSORED BOOST</h2>
-      <p id="adModalDesc">Verifying reward...</p>
-      <div class="ad-bar-track">
-        <div class="ad-bar-fill" id="adModalFill"></div>
+  <!-- Rewarded Ad Preview Modal -->
+  <div class="modal-backdrop" id="adSimModal">
+    <div class="modal-panel">
+      <h2>SPONSORED REWARD</h2>
+      <p id="adSimText">Loading reward...</p>
+      <div class="progress-track">
+        <div class="progress-fill" id="adSimFill"></div>
       </div>
-      <div id="adModalTime" style="font-size:12px; color:rgba(255,255,255,0.75); font-weight:700;">3.0s</div>
+      <div id="adSimSec" style="font-size:12px; font-weight:800; color:rgba(255,255,255,0.78);">3.0s</div>
     </div>
   </div>
 
@@ -469,11 +488,11 @@
      */
     const CONFIG = {
       ADSGRAM_BLOCK_ID: "YOUR_ADSGRAM_BLOCK_ID",
-      GRID_SIZE: 8, // 8x8 classic Block Blast grid
-      MAX_REVIVES_PER_GAME: 1,
+      GRID_SIZE: 8,
+      MAX_REVIVES_PER_GAME: 2, // 2 revives per game when losing
       MAX_SWAPS_PER_GAME: 2,
       SWAP_COOLDOWN_SEC: 25,
-      THUMB_OFFSET_Y: 72
+      THUMB_OFFSET_Y: 74
     };
 
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
@@ -485,161 +504,343 @@
       } catch (e) {}
     }
 
-    function haptic(style = "light") {
-      if (!tg || !tg.HapticFeedback) return;
-      try {
-        if (style === "success" || style === "error" || style === "warning") {
-          tg.HapticFeedback.notificationOccurred(style);
-        } else {
-          tg.HapticFeedback.impactOccurred(style);
-        }
-      } catch (e) {}
-    }
-
-    let adsgramAd = null;
+    let adsgramController = null;
     if (window.Adsgram && CONFIG.ADSGRAM_BLOCK_ID !== "YOUR_ADSGRAM_BLOCK_ID") {
       try {
-        adsgramAd = window.Adsgram.init({ blockId: CONFIG.ADSGRAM_BLOCK_ID });
+        adsgramController = window.Adsgram.init({ blockId: CONFIG.ADSGRAM_BLOCK_ID });
       } catch (e) {}
     }
 
     /**
      * =========================================================================
-     * GLOSSY BEVELED BLOCK PALETTE (INSPIRED BY BLOCK BLAST SCREENSHOTS)
+     * RICH AUDIO ENGINE: SOFT CHIME SFX + GENTLE LO-FI / AMBIENT PAD LOOP
      * =========================================================================
      */
-    const PALETTES = {
-      blue: {
-        base: "#2F7CF6",
-        light: "#78B2FF",
-        dark: "#184CB3",
-        glow: "rgba(47, 124, 246, 0.55)"
-      },
-      cyan: {
-        base: "#17B8FF",
-        light: "#7CE0FF",
-        dark: "#0874B8",
-        glow: "rgba(23, 184, 255, 0.55)"
-      },
-      green: {
-        base: "#29C94A",
-        light: "#7DF08E",
-        dark: "#127D28",
-        glow: "rgba(41, 201, 74, 0.55)"
-      },
-      yellow: {
-        base: "#FFC21A",
-        light: "#FFE57F",
-        dark: "#C47D00",
-        glow: "rgba(255, 194, 26, 0.6)"
-      },
-      orange: {
-        base: "#FF6B1A",
-        light: "#FFA870",
-        dark: "#B83900",
-        glow: "rgba(255, 107, 26, 0.55)"
-      },
-      red: {
-        base: "#F43F5E",
-        light: "#FF94A8",
-        dark: "#A81632",
-        glow: "rgba(244, 63, 94, 0.55)"
-      },
-      purple: {
-        base: "#9B4DFF",
-        light: "#CFA3FF",
-        dark: "#5B1CB8",
-        glow: "rgba(155, 77, 255, 0.55)"
-      }
-    };
-
-    const COLOR_KEYS = Object.keys(PALETTES);
-
-    /**
-     * =========================================================================
-     * ARCADE SOUND SYNTHESIZER (WEB AUDIO API)
-     * =========================================================================
-     */
-    class ArcadeAudio {
+    class SoundSystem {
       constructor() {
         this.ctx = null;
-        this.muted = localStorage.getItem("bb_muted") === "1";
+        this.masterGain = null;
+        this.sfxGain = null;
+        this.musicGain = null;
+        this.noiseBuffer = null;
+
+        this.sfxMuted = localStorage.getItem("bs_sfx_muted") === "1";
+        this.musicMuted = localStorage.getItem("bs_music_muted") === "1";
+        this.vibroMuted = localStorage.getItem("bs_vibro_muted") === "1";
+
+        this.musicTimer = null;
+        this.chordStep = 0;
+        this.noteStep = 0;
       }
 
-      ensureCtx() {
+      init() {
         if (!this.ctx) {
-          const AC = window.AudioContext || window.webkitAudioContext;
-          if (AC) this.ctx = new AC();
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) return;
+
+          this.ctx = new AudioContextClass();
+          this.masterGain = this.ctx.createGain();
+          this.masterGain.gain.value = 0.9;
+          this.masterGain.connect(this.ctx.destination);
+
+          this.sfxGain = this.ctx.createGain();
+          this.sfxGain.gain.value = this.sfxMuted ? 0.0001 : 0.72;
+          this.sfxGain.connect(this.masterGain);
+
+          this.musicGain = this.ctx.createGain();
+          this.musicGain.gain.value = this.musicMuted ? 0.0001 : 0.16;
+          this.musicGain.connect(this.masterGain);
+
+          // Soft pink-ish filtered noise buffer for gentle crisp snaps/swishes
+          const len = this.ctx.sampleRate * 0.4;
+          const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+          const data = buf.getChannelData(0);
+          let b0 = 0, b1 = 0, b2 = 0;
+          for (let i = 0; i < len; i++) {
+            const white = Math.random() * 2 - 1;
+            b0 = 0.99765 * b0 + white * 0.099046;
+            b1 = 0.96300 * b1 + white * 0.2965164;
+            b2 = 0.57000 * b2 + white * 1.0526913;
+            data[i] = (b0 + b1 + b2 + white * 0.1848) * 0.08;
+          }
+          this.noiseBuffer = buf;
         }
+
         if (this.ctx && this.ctx.state === "suspended") {
           this.ctx.resume();
         }
-      }
 
-      tone(freq, endFreq, dur, type = "triangle", gainVal = 0.22, delay = 0) {
-        if (this.muted) return;
-        this.ensureCtx();
-        if (!this.ctx) return;
-
-        const now = this.ctx.currentTime + delay;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-
-        osc.type = type;
-        osc.frequency.setValueAtTime(freq, now);
-        osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), now + dur);
-
-        gain.gain.setValueAtTime(gainVal, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
-
-        osc.connect(gain);
-        gain.connect(this.ctx.destination);
-
-        osc.start(now);
-        osc.stop(now + dur);
-      }
-
-      pickup() {
-        this.tone(360, 520, 0.06, "sine", 0.16);
-      }
-
-      place() {
-        this.tone(220, 130, 0.09, "triangle", 0.25);
-      }
-
-      invalid() {
-        this.tone(150, 105, 0.12, "sawtooth", 0.12);
-      }
-
-      clearCombo(lines, combo) {
-        const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5];
-        const count = Math.min(notes.length, 2 + lines + combo);
-        for (let i = 0; i < count; i++) {
-          this.tone(notes[i], notes[i] * 1.03, 0.22, "triangle", 0.22, i * 0.055);
+        if (!this.musicMuted && !this.musicTimer) {
+          this.startAmbientMusic();
         }
       }
 
-      collectItem() {
-        this.tone(880, 1320, 0.16, "sine", 0.22);
-        this.tone(1174.66, 1567.98, 0.22, "triangle", 0.16, 0.07);
+      setSfxMuted(muted) {
+        this.sfxMuted = muted;
+        localStorage.setItem("bs_sfx_muted", muted ? "1" : "0");
+        if (this.sfxGain && this.ctx) {
+          this.sfxGain.gain.setTargetAtTime(muted ? 0.0001 : 0.72, this.ctx.currentTime, 0.03);
+        }
       }
 
-      newBest() {
-        const fanfare = [523.25, 659.25, 783.99, 1046.5];
-        fanfare.forEach((f, idx) => {
-          this.tone(f, f, 0.25, "triangle", 0.24, idx * 0.08);
+      setMusicMuted(muted) {
+        this.musicMuted = muted;
+        localStorage.setItem("bs_music_muted", muted ? "1" : "0");
+        if (this.musicGain && this.ctx) {
+          this.musicGain.gain.setTargetAtTime(muted ? 0.0001 : 0.16, this.ctx.currentTime, 0.08);
+        }
+        if (!muted) {
+          this.init();
+          this.startAmbientMusic();
+        } else {
+          this.stopAmbientMusic();
+        }
+      }
+
+      setVibroMuted(muted) {
+        this.vibroMuted = muted;
+        localStorage.setItem("bs_vibro_muted", muted ? "1" : "0");
+      }
+
+      vibrate(kind = "light") {
+        if (this.vibroMuted) return;
+        if (tg && tg.HapticFeedback) {
+          try {
+            if (kind === "success" || kind === "warning" || kind === "error") {
+              tg.HapticFeedback.notificationOccurred(kind);
+            } else {
+              tg.HapticFeedback.impactOccurred(kind);
+            }
+            return;
+          } catch (e) {}
+        }
+        if (navigator.vibrate) {
+          try {
+            if (kind === "light") navigator.vibrate(10);
+            else if (kind === "medium") navigator.vibrate(20);
+            else if (kind === "success") navigator.vibrate([15, 30, 20]);
+            else if (kind === "error") navigator.vibrate([35, 25, 35]);
+          } catch (e) {}
+        }
+      }
+
+      // Warm electric-piano / marimba bell note
+      playBell(freq, duration = 0.28, peakGain = 0.22, delay = 0, type = "sine") {
+        if (this.sfxMuted) return;
+        this.init();
+        if (!this.ctx || !this.sfxGain) return;
+
+        const t = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const harm = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        const harmGain = this.ctx.createGain();
+
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, t);
+
+        // Subtle octave/fifth warmth
+        harm.type = "triangle";
+        harm.frequency.setValueAtTime(freq * 2, t);
+        harmGain.gain.setValueAtTime(peakGain * 0.16, t);
+        harmGain.gain.exponentialRampToValueAtTime(0.0008, t + duration * 0.45);
+
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.linearRampToValueAtTime(peakGain, t + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0008, t + duration);
+
+        osc.connect(gain);
+        harm.connect(harmGain);
+        harmGain.connect(gain);
+        gain.connect(this.sfxGain);
+
+        osc.start(t);
+        harm.start(t);
+        osc.stop(t + duration + 0.02);
+        harm.stop(t + duration + 0.02);
+      }
+
+      // Soft filtered transient pop for block pick & drop
+      playSoftPop(baseFreq = 240, duration = 0.09, peakGain = 0.24, delay = 0) {
+        if (this.sfxMuted) return;
+        this.init();
+        if (!this.ctx || !this.sfxGain) return;
+
+        const t = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(baseFreq * 1.25, t);
+        osc.frequency.exponentialRampToValueAtTime(baseFreq * 0.65, t + duration);
+
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.linearRampToValueAtTime(peakGain, t + 0.008);
+        gain.gain.exponentialRampToValueAtTime(0.0008, t + duration);
+
+        osc.connect(gain);
+        gain.connect(this.sfxGain);
+
+        osc.start(t);
+        osc.stop(t + duration + 0.02);
+
+        if (this.noiseBuffer) {
+          const nSrc = this.ctx.createBufferSource();
+          nSrc.buffer = this.noiseBuffer;
+          const filter = this.ctx.createBiquadFilter();
+          filter.type = "bandpass";
+          filter.frequency.setValueAtTime(baseFreq * 4.5, t);
+          filter.Q.value = 2.4;
+
+          const nGain = this.ctx.createGain();
+          nGain.gain.setValueAtTime(peakGain * 0.35, t);
+          nGain.gain.exponentialRampToValueAtTime(0.001, t + duration * 0.55);
+
+          nSrc.connect(filter);
+          filter.connect(nGain);
+          nGain.connect(this.sfxGain);
+          nSrc.start(t);
+          nSrc.stop(t + duration * 0.6);
+        }
+      }
+
+      onPickup() {
+        this.playBell(440, 0.12, 0.14, 0, "sine");
+        this.playSoftPop(290, 0.06, 0.14, 0);
+      }
+
+      onDrop() {
+        this.playSoftPop(195, 0.11, 0.28, 0);
+        this.playBell(330, 0.14, 0.12, 0.015, "sine");
+      }
+
+      onReject() {
+        this.playBell(185, 0.16, 0.14, 0, "sine");
+        this.playBell(155, 0.18, 0.12, 0.07, "sine");
+      }
+
+      onClear(lines, combo) {
+        // Lush major pentatonic / Lydian shimmer
+        const scale = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66];
+        const count = Math.min(scale.length, 2 + lines + combo);
+        for (let i = 0; i < count; i++) {
+          this.playBell(scale[i], 0.34, 0.2, i * 0.065, "sine");
+        }
+        this.playSoftPop(140, 0.18, 0.22, 0);
+      }
+
+      onCollectStarOrGem() {
+        this.playBell(987.77, 0.22, 0.18, 0.04, "sine");
+        this.playBell(1318.51, 0.3, 0.18, 0.12, "sine");
+      }
+
+      onNewBest() {
+        const chord = [523.25, 659.25, 783.99, 1046.5];
+        chord.forEach((f, idx) => {
+          this.playBell(f, 0.42, 0.2, idx * 0.09, "sine");
         });
+      }
+
+      // Gentle, relaxing ambient pad & soft plucks that never overpower gameplay
+      startAmbientMusic() {
+        if (this.musicMuted || this.musicTimer || !this.ctx) return;
+
+        // Warm Fmaj7 -> Em7 -> Dm7 -> Cmaj7 progression
+        const progressions = [
+          { pad: [174.61, 220.0, 261.63, 329.63], arp: [349.23, 440.0, 523.25, 659.25] },
+          { pad: [164.81, 196.0, 246.94, 293.66], arp: [329.63, 392.0, 493.88, 587.33] },
+          { pad: [146.83, 174.61, 220.0, 261.63], arp: [293.66, 349.23, 440.0, 523.25] },
+          { pad: [130.81, 196.0, 246.94, 329.63], arp: [261.63, 392.0, 493.88, 659.25] }
+        ];
+
+        const playBar = () => {
+          if (this.musicMuted || !this.ctx || !this.musicGain) return;
+          if (this.ctx.state === "suspended") return;
+
+          const prog = progressions[this.chordStep % progressions.length];
+          const now = this.ctx.currentTime;
+
+          // Soft sustained pad chord (2.6s)
+          prog.pad.forEach((freq) => {
+            const osc = this.ctx.createOscillator();
+            const filter = this.ctx.createBiquadFilter();
+            const g = this.ctx.createGain();
+
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(freq, now);
+
+            filter.type = "lowpass";
+            filter.frequency.setValueAtTime(750, now);
+
+            g.gain.setValueAtTime(0.0001, now);
+            g.gain.linearRampToValueAtTime(0.075, now + 0.55);
+            g.gain.setValueAtTime(0.075, now + 1.8);
+            g.gain.exponentialRampToValueAtTime(0.0001, now + 2.65);
+
+            osc.connect(filter);
+            filter.connect(g);
+            g.connect(this.musicGain);
+
+            osc.start(now);
+            osc.stop(now + 2.7);
+          });
+
+          // Gentle plucked notes inside the bar
+          for (let i = 0; i < 4; i++) {
+            const noteFreq = prog.arp[(this.noteStep + i) % prog.arp.length];
+            const startAt = now + i * 0.65 + (i % 2 === 1 ? 0.08 : 0);
+            const pOsc = this.ctx.createOscillator();
+            const pGain = this.ctx.createGain();
+
+            pOsc.type = "sine";
+            pOsc.frequency.setValueAtTime(noteFreq, startAt);
+
+            pGain.gain.setValueAtTime(0.0001, startAt);
+            pGain.gain.linearRampToValueAtTime(0.11, startAt + 0.025);
+            pGain.gain.exponentialRampToValueAtTime(0.0008, startAt + 0.55);
+
+            pOsc.connect(pGain);
+            pGain.connect(this.musicGain);
+
+            pOsc.start(startAt);
+            pOsc.stop(startAt + 0.58);
+          }
+
+          this.chordStep += 1;
+          this.noteStep += 1;
+        };
+
+        playBar();
+        this.musicTimer = setInterval(playBar, 2600);
+      }
+
+      stopAmbientMusic() {
+        if (this.musicTimer) {
+          clearInterval(this.musicTimer);
+          this.musicTimer = null;
+        }
       }
     }
 
-    const audio = new ArcadeAudio();
+    const sound = new SoundSystem();
 
     /**
      * =========================================================================
-     * BLOCK SHAPES (CLASSIC 8x8 BLOCK BLAST SET)
+     * GLOSSY BEVELED BLOCK PALETTE
      * =========================================================================
      */
-    const PIECE_TEMPLATES = [
+    const BLOCK_THEMES = {
+      blue:   { base: "#2F7CF6", light: "#7AB4FF", dark: "#1648AC" },
+      cyan:   { base: "#14B8F6", light: "#7CE0FF", dark: "#0772B5" },
+      green:  { base: "#28C74A", light: "#7DF08E", dark: "#117A26" },
+      yellow: { base: "#FFC21A", light: "#FFE680", dark: "#C27A00" },
+      orange: { base: "#FF6B1A", light: "#FFA973", dark: "#B33700" },
+      red:    { base: "#F43F5E", light: "#FF96AA", dark: "#A3142F" },
+      purple: { base: "#9B4DFF", light: "#D0A6FF", dark: "#5819B3" }
+    };
+    const THEME_KEYS = Object.keys(BLOCK_THEMES);
+
+    const SHAPES = [
       { cells: [[0,0]], weight: 4 },
       { cells: [[0,0],[0,1]], weight: 7 },
       { cells: [[0,0],[1,0]], weight: 7 },
@@ -649,571 +850,543 @@
       { cells: [[0,1],[1,0],[1,1]], weight: 8 },
       { cells: [[0,0],[0,1],[1,0]], weight: 8 },
       { cells: [[0,0],[0,1],[1,1]], weight: 8 },
-      { cells: [[0,0],[0,1],[1,0],[1,1]], weight: 9 }, // 2x2
-      { cells: [[0,0],[0,1],[0,2],[0,3]], weight: 6 }, // 1x4
-      { cells: [[0,0],[1,0],[2,0],[3,0]], weight: 6 }, // 4x1
-      { cells: [[0,0],[1,0],[2,0],[2,1]], weight: 6 }, // L
-      { cells: [[0,1],[1,1],[2,1],[2,0]], weight: 6 }, // J
-      { cells: [[0,0],[0,1],[0,2],[1,1]], weight: 6 }, // T
-      { cells: [[0,1],[0,2],[1,0],[1,1]], weight: 5 }, // S
-      { cells: [[0,0],[0,1],[1,1],[1,2]], weight: 5 }, // Z
-      { cells: [[0,0],[0,1],[0,2],[0,3],[0,4]], weight: 3 }, // 1x5
-      { cells: [[0,0],[1,0],[2,0],[3,0],[4,0]], weight: 3 }, // 5x1
-      { cells: [[0,0],[0,1],[0,2],[1,0],[1,1],[1,2],[2,0],[2,1],[2,2]], weight: 2 } // 3x3
+      { cells: [[0,0],[0,1],[1,0],[1,1]], weight: 9 },
+      { cells: [[0,0],[0,1],[0,2],[0,3]], weight: 6 },
+      { cells: [[0,0],[1,0],[2,0],[3,0]], weight: 6 },
+      { cells: [[0,0],[1,0],[2,0],[2,1]], weight: 6 },
+      { cells: [[0,1],[1,1],[2,1],[2,0]], weight: 6 },
+      { cells: [[0,0],[0,1],[0,2],[1,1]], weight: 6 },
+      { cells: [[0,1],[0,2],[1,0],[1,1]], weight: 5 },
+      { cells: [[0,0],[0,1],[1,1],[1,2]], weight: 5 },
+      { cells: [[0,0],[0,1],[0,2],[0,3],[0,4]], weight: 3 },
+      { cells: [[0,0],[1,0],[2,0],[3,0],[4,0]], weight: 3 },
+      { cells: [[0,0],[0,1],[0,2],[1,0],[1,1],[1,2],[2,0],[2,1],[2,2]], weight: 2 }
     ];
 
-    function makePiece(template, colorKey) {
-      const maxR = Math.max(...template.cells.map(c => c[0]));
-      const maxC = Math.max(...template.cells.map(c => c[1]));
+    function buildPiece(def, colorKey) {
+      const maxR = Math.max(...def.cells.map(c => c[0]));
+      const maxC = Math.max(...def.cells.map(c => c[1]));
       return {
-        cells: template.cells.map(c => [...c]),
+        cells: def.cells.map(c => [...c]),
         rows: maxR + 1,
         cols: maxC + 1,
         color: colorKey,
         used: false,
-        popScale: 0.2
+        scale: 0.25
       };
     }
 
     /**
      * =========================================================================
-     * GAME STATE (WITH COLLECTIBLE STARS & GEMS LIKE SCREENSHOT 2)
+     * GAME STATE (2 REVIVES PER GAME, NO DAILY CAP)
      * =========================================================================
      */
-    const state = {
-      // Each cell: null OR { color: 'blue', collectible: null | 'star' | 'gem' }
+    const game = {
       grid: Array.from({ length: CONFIG.GRID_SIZE }, () => Array(CONFIG.GRID_SIZE).fill(null)),
       tray: [null, null, null],
       score: 0,
-      best: parseInt(localStorage.getItem("bb_best_score") || "0", 10),
-      beatenBestThisRun: false,
-      comboCount: 0,
+      best: parseInt(localStorage.getItem("bs_best_score") || "0", 10),
+      announcedBest: false,
+      combo: 0,
       gameOver: false,
 
-      // Collectibles objective (Star & Gem counters)
-      starTarget: 5,
-      gemTarget: 5,
-      starsCollected: 0,
-      gemsCollected: 0,
+      starGoal: 5,
+      gemGoal: 5,
+      starsGot: 0,
+      gemsGot: 0,
 
-      // Per-Game Ad Limits (Zero Daily Cap)
+      // Per-game limits (reset on new game; zero daily cap)
       revivesUsed: 0,
       swapsUsed: 0,
-      lastSwapTime: 0,
+      lastSwapAt: 0,
 
-      // Dragging & Preview
-      dragIdx: -1,
-      pointerX: 0,
-      pointerY: 0,
-      hoverPos: null, // { r, c }
-      linePreview: { rows: [], cols: [] },
+      dragIndex: -1,
+      ptrX: 0,
+      ptrY: 0,
+      hoverCell: null,
+      previewLines: { rows: [], cols: [] },
 
-      // Juice & Effects
       particles: [],
-      flyingCollectibles: [],
-      floatingPopups: [],
-      beamFlashes: [], // glowing column/row beams on clear
-      shakeTimer: 0,
-      shakePower: 0,
-      reviveFlash: null
+      beams: [],
+      flyers: [],
+      popups: [],
+      shakeTime: 0,
+      shakeMag: 0,
+      pulseWave: null
     };
 
-    /**
-     * =========================================================================
-     * BANNER CALLOUT HELPER ("RELAXING!", "COLLECT!", "EXCELLENT!")
-     * =========================================================================
-     */
-    let calloutTimeout = null;
-    function showBanner(text, color = "#FFFFFF") {
-      const el = document.getElementById("calloutBanner");
+    let bannerTimer = null;
+    function showCallout(text, color = "#FFFFFF") {
+      const el = document.getElementById("calloutTxt");
       el.textContent = text;
       el.style.color = color;
-      el.classList.add("show");
-      clearTimeout(calloutTimeout);
-      calloutTimeout = setTimeout(() => {
-        el.classList.remove("show");
-      }, 1350);
+      el.classList.add("visible");
+      clearTimeout(bannerTimer);
+      bannerTimer = setTimeout(() => el.classList.remove("visible"), 1300);
     }
 
-    /**
-     * =========================================================================
-     * BOARD & PIECE LOGIC
-     * =========================================================================
-     */
-    function canFitAt(piece, startR, startC) {
+    function canPlace(piece, r0, c0) {
       for (const [dr, dc] of piece.cells) {
-        const r = startR + dr;
-        const c = startC + dc;
+        const r = r0 + dr;
+        const c = c0 + dc;
         if (r < 0 || r >= CONFIG.GRID_SIZE || c < 0 || c >= CONFIG.GRID_SIZE) return false;
-        if (state.grid[r][c] !== null) return false;
+        if (game.grid[r][c] !== null) return false;
       }
       return true;
     }
 
-    function canPieceFitAny(piece) {
+    function hasAnyMove(piece) {
       if (!piece || piece.used) return false;
       for (let r = 0; r < CONFIG.GRID_SIZE; r++) {
         for (let c = 0; c < CONFIG.GRID_SIZE; c++) {
-          if (canFitAt(piece, r, c)) return true;
+          if (canPlace(piece, r, c)) return true;
         }
       }
       return false;
     }
 
-    function rollTray(mustHavePlayable = false) {
-      const totalW = PIECE_TEMPLATES.reduce((acc, t) => acc + t.weight, 0);
-      const pickOne = () => {
-        let r = Math.random() * totalW;
-        for (const t of PIECE_TEMPLATES) {
-          r -= t.weight;
-          if (r <= 0) {
-            const color = COLOR_KEYS[Math.floor(Math.random() * COLOR_KEYS.length)];
-            return makePiece(t, color);
+    function dealTray(ensurePlayable = false) {
+      const totalWeight = SHAPES.reduce((s, item) => s + item.weight, 0);
+      const rollPiece = () => {
+        let pick = Math.random() * totalWeight;
+        for (const item of SHAPES) {
+          pick -= item.weight;
+          if (pick <= 0) {
+            const col = THEME_KEYS[Math.floor(Math.random() * THEME_KEYS.length)];
+            return buildPiece(item, col);
           }
         }
-        return makePiece(PIECE_TEMPLATES[0], "blue");
+        return buildPiece(SHAPES[0], "blue");
       };
 
-      const nextTray = [pickOne(), pickOne(), pickOne()];
-
-      if (mustHavePlayable && !nextTray.some(p => canPieceFitAny(p))) {
-        const playable = PIECE_TEMPLATES
-          .map(t => makePiece(t, COLOR_KEYS[Math.floor(Math.random() * COLOR_KEYS.length)]))
-          .filter(p => canPieceFitAny(p));
-        if (playable.length > 0) {
-          nextTray[1] = playable[Math.floor(Math.random() * playable.length)];
+      const next = [rollPiece(), rollPiece(), rollPiece()];
+      if (ensurePlayable && !next.some(p => hasAnyMove(p))) {
+        const validOnes = SHAPES
+          .map(s => buildPiece(s, THEME_KEYS[Math.floor(Math.random() * THEME_KEYS.length)]))
+          .filter(p => hasAnyMove(p));
+        if (validOnes.length > 0) {
+          next[1] = validOnes[Math.floor(Math.random() * validOnes.length)];
         }
       }
-
-      state.tray = nextTray;
+      game.tray = next;
     }
 
-    function spawnCollectiblesOnBoard(count = 3) {
-      const emptyCells = [];
+    function placeCollectibles(amount = 3) {
+      const candidates = [];
       for (let r = 0; r < CONFIG.GRID_SIZE; r++) {
         for (let c = 0; c < CONFIG.GRID_SIZE; c++) {
-          if (state.grid[r][c] !== null && !state.grid[r][c].collectible) {
-            emptyCells.push([r, c]);
-          }
+          if (game.grid[r][c] && !game.grid[r][c].item) candidates.push([r, c]);
         }
       }
-      if (emptyCells.length === 0) return;
-
-      for (let i = 0; i < count && emptyCells.length > 0; i++) {
-        const idx = Math.floor(Math.random() * emptyCells.length);
-        const [r, c] = emptyCells.splice(idx, 1)[0];
-        const needStar = state.starsCollected < state.starTarget;
-        const needGem = state.gemsCollected < state.gemTarget;
+      for (let i = 0; i < amount && candidates.length > 0; i++) {
+        const idx = Math.floor(Math.random() * candidates.length);
+        const [r, c] = candidates.splice(idx, 1)[0];
+        const needStar = game.starsGot < game.starGoal;
+        const needGem = game.gemsGot < game.gemGoal;
         if (!needStar && !needGem) break;
-
-        if (needStar && needGem) {
-          state.grid[r][c].collectible = Math.random() < 0.5 ? "star" : "gem";
-        } else {
-          state.grid[r][c].collectible = needStar ? "star" : "gem";
-        }
+        game.grid[r][c].item = needStar && needGem
+          ? (Math.random() < 0.5 ? "star" : "gem")
+          : (needStar ? "star" : "gem");
       }
     }
 
-    function getFullLines(gridSnapshot) {
+    function detectLines(gridData) {
       const rows = [];
       const cols = [];
       for (let r = 0; r < CONFIG.GRID_SIZE; r++) {
-        if (gridSnapshot[r].every(cell => cell !== null)) rows.push(r);
+        if (gridData[r].every(cell => cell !== null)) rows.push(r);
       }
       for (let c = 0; c < CONFIG.GRID_SIZE; c++) {
         let full = true;
         for (let r = 0; r < CONFIG.GRID_SIZE; r++) {
-          if (gridSnapshot[r][c] === null) { full = false; break; }
+          if (gridData[r][c] === null) { full = false; break; }
         }
         if (full) cols.push(c);
       }
       return { rows, cols };
     }
 
-    function previewLinesFor(piece, startR, startC) {
-      const sim = state.grid.map(row => row.map(cell => (cell ? { ...cell } : null)));
+    function getLinePreview(piece, r0, c0) {
+      const copy = game.grid.map(row => row.map(cell => (cell ? { ...cell } : null)));
       for (const [dr, dc] of piece.cells) {
-        sim[startR + dr][startC + dc] = { color: piece.color, collectible: null };
+        copy[r0 + dr][c0 + dc] = { color: piece.color, item: null };
       }
-      return getFullLines(sim);
+      return detectLines(copy);
     }
 
-    function placeDraggedPiece(trayIndex, startR, startC) {
-      const piece = state.tray[trayIndex];
-      if (!piece || piece.used || !canFitAt(piece, startR, startC)) return false;
+    function commitDrop(slotIdx, r0, c0) {
+      const piece = game.tray[slotIdx];
+      if (!piece || piece.used || !canPlace(piece, r0, c0)) return false;
 
       for (const [dr, dc] of piece.cells) {
-        state.grid[startR + dr][startC + dc] = {
-          color: piece.color,
-          collectible: null
-        };
+        game.grid[r0 + dr][c0 + dc] = { color: piece.color, item: null };
       }
       piece.used = true;
 
-      let pointsEarned = piece.cells.length * 10;
-      const { rows, cols } = getFullLines(state.grid);
-      const totalLines = rows.length + cols.length;
+      let gained = piece.cells.length * 10;
+      const { rows, cols } = detectLines(game.grid);
+      const lineTotal = rows.length + cols.length;
+      const anchorPt = cellCenter(r0 + piece.cells[0][0], c0 + piece.cells[0][1]);
 
-      const dropCenter = getCellCenter(
-        startR + piece.cells[0][0],
-        startC + piece.cells[0][1]
-      );
-
-      if (totalLines > 0) {
-        state.comboCount += 1;
-        const cellsToClear = new Map();
+      if (lineTotal > 0) {
+        game.combo += 1;
+        const clearing = new Map();
 
         rows.forEach(r => {
-          state.beamFlashes.push({
-            type: "row",
-            index: r,
-            color: PALETTES[piece.color],
-            alpha: 0.9
-          });
-          for (let c = 0; c < CONFIG.GRID_SIZE; c++) {
-            cellsToClear.set(`${r},${c}`, state.grid[r][c]);
-          }
+          game.beams.push({ axis: "row", idx: r, theme: BLOCK_THEMES[piece.color], alpha: 0.92 });
+          for (let c = 0; c < CONFIG.GRID_SIZE; c++) clearing.set(`${r},${c}`, game.grid[r][c]);
         });
 
         cols.forEach(c => {
-          state.beamFlashes.push({
-            type: "col",
-            index: c,
-            color: PALETTES[piece.color],
-            alpha: 0.9
-          });
-          for (let r = 0; r < CONFIG.GRID_SIZE; r++) {
-            cellsToClear.set(`${r},${c}`, state.grid[r][c]);
-          }
+          game.beams.push({ axis: "col", idx: c, theme: BLOCK_THEMES[piece.color], alpha: 0.92 });
+          for (let r = 0; r < CONFIG.GRID_SIZE; r++) clearing.set(`${r},${c}`, game.grid[r][c]);
         });
 
-        let collectedAny = false;
-        cellsToClear.forEach((cellData, key) => {
+        let grabbedItem = false;
+        clearing.forEach((cell, key) => {
           const [r, c] = key.split(",").map(Number);
-          if (cellData && cellData.collectible) {
-            collectedAny = true;
-            const startPt = getCellCenter(r, c);
-            if (cellData.collectible === "star") {
-              state.starsCollected = Math.min(state.starTarget, state.starsCollected + 1);
-              spawnFlyingCollectible(startPt.x, startPt.y, "star");
+          if (cell && cell.item) {
+            grabbedItem = true;
+            const origin = cellCenter(r, c);
+            if (cell.item === "star") {
+              game.starsGot = Math.min(game.starGoal, game.starsGot + 1);
+              spawnFlyer(origin.x, origin.y, "star");
             } else {
-              state.gemsCollected = Math.min(state.gemTarget, state.gemsCollected + 1);
-              spawnFlyingCollectible(startPt.x, startPt.y, "gem");
+              game.gemsGot = Math.min(game.gemGoal, game.gemsGot + 1);
+              spawnFlyer(origin.x, origin.y, "gem");
             }
           }
-          spawnBlockBurst(r, c, cellData ? cellData.color : piece.color);
-          state.grid[r][c] = null;
+          spawnBurst(r, c, cell ? cell.color : piece.color);
+          game.grid[r][c] = null;
         });
 
-        const mult = totalLines + (state.comboCount > 1 ? state.comboCount - 1 : 0);
-        const clearScore = cellsToClear.size * 20 * Math.max(1, mult);
-        pointsEarned += clearScore;
+        const mult = lineTotal + Math.max(0, game.combo - 1);
+        gained += clearing.size * 20 * mult;
 
-        audio.clearCombo(totalLines, state.comboCount);
-        haptic(totalLines >= 2 ? "success" : "medium");
+        sound.onClear(lineTotal, game.combo);
+        sound.vibrate(lineTotal >= 2 ? "success" : "medium");
 
-        state.shakeTimer = 0.22;
-        state.shakePower = Math.min(10, 4 + totalLines * 2.5);
+        game.shakeTime = 0.22;
+        game.shakeMag = Math.min(9, 3.5 + lineTotal * 2);
 
-        if (collectedAny) {
-          audio.collectItem();
-          showBanner("COLLECT!", "#FFE57F");
-        } else if (totalLines >= 2 || state.comboCount >= 2) {
-          showBanner("EXCELLENT!", "#7DF08E");
+        if (grabbedItem) {
+          sound.onCollectStarOrGem();
+          showCallout("COLLECT!", "#FFE680");
+        } else if (lineTotal >= 2 || game.combo >= 2) {
+          showCallout("EXCELLENT!", "#7DF08E");
         } else {
-          showBanner("RELAXING!", "#FFFFFF");
+          showCallout("RELAXING!", "#FFFFFF");
         }
 
-        addPopup(dropCenter.x, dropCenter.y - 10, `+${pointsEarned}`, "#FFE57F");
+        addPopup(anchorPt.x, anchorPt.y - 8, `+${gained}`, "#FFE680");
 
-        // Periodically embed new Stars & Gems onto existing blocks
-        if (state.starsCollected < state.starTarget || state.gemsCollected < state.gemTarget) {
-          spawnCollectiblesOnBoard(3);
+        if (game.starsGot < game.starGoal || game.gemsGot < game.gemGoal) {
+          placeCollectibles(3);
         } else {
-          // Completed a target set — bump target for ongoing play
-          state.starTarget += 5;
-          state.gemTarget += 5;
-          showBanner("TARGETS COMPLETE!", "#6EE7B7");
+          game.starGoal += 5;
+          game.gemGoal += 5;
+          showCallout("GOAL COMPLETE!", "#6EE7B7");
         }
       } else {
-        state.comboCount = 0;
-        audio.place();
-        haptic("light");
-        addPopup(dropCenter.x, dropCenter.y - 6, `+${pointsEarned}`, "#FFFFFF");
+        game.combo = 0;
+        sound.onDrop();
+        sound.vibrate("light");
+        addPopup(anchorPt.x, anchorPt.y - 6, `+${gained}`, "#FFFFFF");
       }
 
-      awardPoints(pointsEarned);
+      addPoints(gained);
 
-      if (state.tray.every(p => !p || p.used)) {
-        rollTray(false);
-        if (Math.random() < 0.45) spawnCollectiblesOnBoard(2);
+      if (game.tray.every(p => !p || p.used)) {
+        dealTray(false);
+        if (Math.random() < 0.45) placeCollectibles(2);
       }
 
-      checkNoMoves();
+      checkStuck();
       return true;
     }
 
-    function awardPoints(pts) {
-      state.score += pts;
-      const scoreEl = document.getElementById("mainScore");
-      scoreEl.classList.remove("pop");
-      void scoreEl.offsetWidth;
-      scoreEl.classList.add("pop");
+    function addPoints(pts) {
+      game.score += pts;
+      const el = document.getElementById("scoreTxt");
+      el.classList.remove("bump");
+      void el.offsetWidth;
+      el.classList.add("bump");
 
-      if (state.score > state.best) {
-        state.best = state.score;
-        localStorage.setItem("bb_best_score", String(state.best));
-        if (!state.beatenBestThisRun && state.score > 200) {
-          state.beatenBestThisRun = true;
-          audio.newBest();
-          showBanner("NEW BEST!", "#FFD13B");
+      if (game.score > game.best) {
+        game.best = game.score;
+        localStorage.setItem("bs_best_score", String(game.best));
+        if (!game.announcedBest && game.score > 200) {
+          game.announcedBest = true;
+          sound.onNewBest();
+          showCallout("NEW BEST!", "#FFD23F");
         }
       }
-      refreshHUD();
+      updateUI();
     }
 
-    function checkNoMoves() {
-      const activePieces = state.tray.filter(p => p && !p.used);
-      if (activePieces.length === 0) return;
-      if (!activePieces.some(p => canPieceFitAny(p))) {
-        state.gameOver = true;
-        audio.invalid();
-        haptic("error");
-        setTimeout(openGameOverModal, 420);
+    function checkStuck() {
+      const active = game.tray.filter(p => p && !p.used);
+      if (active.length === 0) return;
+      if (!active.some(p => hasAnyMove(p))) {
+        game.gameOver = true;
+        sound.onReject();
+        sound.vibrate("error");
+        setTimeout(showGameOver, 400);
       }
     }
 
-    function startNewMatch() {
-      state.grid = Array.from({ length: CONFIG.GRID_SIZE }, () => Array(CONFIG.GRID_SIZE).fill(null));
-      state.score = 0;
-      state.beatenBestThisRun = false;
-      state.comboCount = 0;
-      state.gameOver = false;
+    function startFreshGame() {
+      game.grid = Array.from({ length: CONFIG.GRID_SIZE }, () => Array(CONFIG.GRID_SIZE).fill(null));
+      game.score = 0;
+      game.announcedBest = false;
+      game.combo = 0;
+      game.gameOver = false;
 
-      state.starTarget = 5;
-      state.gemTarget = 5;
-      state.starsCollected = 0;
-      state.gemsCollected = 0;
+      game.starGoal = 5;
+      game.gemGoal = 5;
+      game.starsGot = 0;
+      game.gemsGot = 0;
 
-      // Reset per-game ad counters (no daily cap)
-      state.revivesUsed = 0;
-      state.swapsUsed = 0;
-      state.lastSwapTime = 0;
+      game.revivesUsed = 0;
+      game.swapsUsed = 0;
+      game.lastSwapAt = 0;
 
-      state.dragIdx = -1;
-      state.hoverPos = null;
-      state.linePreview = { rows: [], cols: [] };
-      state.particles = [];
-      state.flyingCollectibles = [];
-      state.floatingPopups = [];
-      state.beamFlashes = [];
-      state.reviveFlash = null;
+      game.dragIndex = -1;
+      game.hoverCell = null;
+      game.previewLines = { rows: [], cols: [] };
+      game.particles = [];
+      game.beams = [];
+      game.flyers = [];
+      game.popups = [];
+      game.pulseWave = null;
 
-      // Seed a few starter blocks with collectibles so the board feels alive immediately
-      const starterCoords = [
+      [
         [2, 2, "blue", "star"],
         [2, 5, "purple", "gem"],
         [5, 2, "green", "star"],
         [5, 5, "orange", "gem"]
-      ];
-      starterCoords.forEach(([r, c, col, item]) => {
-        state.grid[r][c] = { color: col, collectible: item };
+      ].forEach(([r, c, col, item]) => {
+        game.grid[r][c] = { color: col, item };
       });
 
-      rollTray(false);
-      closeGameOverModal();
-      closeSettingsModal();
-      refreshHUD();
+      dealTray(false);
+      hideGameOver();
+      closeMenu();
+      updateUI();
     }
 
     /**
      * =========================================================================
-     * REWARDED ADS WITH PER-GAME LIMITS (NO DAILY LIMIT)
+     * REWARDED ADS (2 REVIVES PER GAME, 2 SWAPS PER GAME, ZERO DAILY CAP)
      * =========================================================================
      */
-    function runRewardedAd(description, onGranted) {
-      if (adsgramAd) {
-        adsgramAd.show()
+    function triggerAd(label, onComplete) {
+      if (adsgramController) {
+        adsgramController.show()
           .then((res) => {
-            if (res && res.done) onGranted();
+            if (res && res.done) onComplete();
           })
-          .catch(() => haptic("warning"));
+          .catch(() => sound.vibrate("warning"));
         return;
       }
 
-      const modal = document.getElementById("adModal");
-      const fill = document.getElementById("adModalFill");
-      const timeLbl = document.getElementById("adModalTime");
-      document.getElementById("adModalDesc").textContent = description;
+      const modal = document.getElementById("adSimModal");
+      const fill = document.getElementById("adSimFill");
+      const secTxt = document.getElementById("adSimSec");
+      document.getElementById("adSimText").textContent = label;
 
-      modal.classList.add("active");
+      modal.classList.add("open");
       fill.style.width = "0%";
 
-      const duration = 3000;
-      const t0 = performance.now();
+      const dur = 3000;
+      const start = performance.now();
 
-      function tick(now) {
-        const elapsed = now - t0;
-        const pct = Math.min(100, (elapsed / duration) * 100);
-        fill.style.width = pct + "%";
-        timeLbl.textContent = `${Math.max(0, (duration - elapsed) / 1000).toFixed(1)}s`;
-        if (elapsed < duration) {
-          requestAnimationFrame(tick);
+      function frame(now) {
+        const elapsed = now - start;
+        fill.style.width = Math.min(100, (elapsed / dur) * 100) + "%";
+        secTxt.textContent = `${Math.max(0, (dur - elapsed) / 1000).toFixed(1)}s`;
+        if (elapsed < dur) {
+          requestAnimationFrame(frame);
         } else {
-          modal.classList.remove("active");
-          onGranted();
+          modal.classList.remove("open");
+          onComplete();
         }
       }
-      requestAnimationFrame(tick);
+      requestAnimationFrame(frame);
     }
 
-    function onSwapBlocksClick() {
-      if (state.gameOver) return;
-      if (state.swapsUsed >= CONFIG.MAX_SWAPS_PER_GAME) return;
+    function handleSwapAd() {
+      if (game.gameOver || game.swapsUsed >= CONFIG.MAX_SWAPS_PER_GAME) return;
+      const elapsedSec = Math.floor((Date.now() - game.lastSwapAt) / 1000);
+      if (game.lastSwapAt > 0 && elapsedSec < CONFIG.SWAP_COOLDOWN_SEC) return;
 
-      const now = Date.now();
-      const elapsedSec = Math.floor((now - state.lastSwapTime) / 1000);
-      if (state.lastSwapTime > 0 && elapsedSec < CONFIG.SWAP_COOLDOWN_SEC) return;
-
-      runRewardedAd("Refreshing your block tray...", () => {
-        state.swapsUsed += 1;
-        state.lastSwapTime = Date.now();
-        rollTray(true);
-        audio.clearCombo(1, 1);
-        haptic("success");
-        refreshHUD();
-        checkNoMoves();
+      triggerAd("Swapping blocks for fresh pieces...", () => {
+        game.swapsUsed += 1;
+        game.lastSwapAt = Date.now();
+        dealTray(true);
+        sound.onClear(1, 1);
+        sound.vibrate("success");
+        updateUI();
+        checkStuck();
       });
     }
 
-    function onReviveClick() {
-      if (state.revivesUsed >= CONFIG.MAX_REVIVES_PER_GAME) return;
+    function handleReviveAd() {
+      if (game.revivesUsed >= CONFIG.MAX_REVIVES_PER_GAME) return;
 
-      runRewardedAd("Clearing center 3×3 blocks...", () => {
-        state.revivesUsed += 1;
-        state.gameOver = false;
-        closeGameOverModal();
+      triggerAd("Clearing center 3×3 to save your run...", () => {
+        game.revivesUsed += 1;
+        game.gameOver = false;
+        hideGameOver();
 
-        // Clear center 3x3 (rows 2..4, cols 2..4 on 8x8 board)
         for (let r = 2; r <= 4; r++) {
           for (let c = 2; c <= 4; c++) {
-            if (state.grid[r][c]) {
-              spawnBlockBurst(r, c, state.grid[r][c].color);
-              state.grid[r][c] = null;
+            if (game.grid[r][c]) {
+              spawnBurst(r, c, game.grid[r][c].color);
+              game.grid[r][c] = null;
             }
           }
         }
 
-        const cPos = getCellCenter(3, 3);
-        state.reviveFlash = { x: cPos.x, y: cPos.y, radius: 12, alpha: 1 };
+        const mid = cellCenter(3, 3);
+        game.pulseWave = { x: mid.x, y: mid.y, radius: 14, alpha: 1 };
 
-        if (!state.tray.some(p => p && !p.used && canPieceFitAny(p))) {
-          rollTray(true);
+        if (!game.tray.some(p => p && !p.used && hasAnyMove(p))) {
+          dealTray(true);
         }
 
-        audio.clearCombo(2, 1);
-        haptic("success");
-        showBanner("SAVED!", "#6EE7B7");
-        refreshHUD();
+        sound.onClear(2, 1);
+        sound.vibrate("success");
+        showCallout("SAVED!", "#6EE7B7");
+        updateUI();
       });
     }
 
     /**
      * =========================================================================
-     * HUD & MODALS
+     * UI & AUDIO/VIBRATION TOGGLES
      * =========================================================================
      */
-    function refreshHUD() {
-      document.getElementById("mainScore").textContent = state.score.toLocaleString();
-      document.getElementById("crownBest").textContent = state.best.toLocaleString();
+    function syncToggleButtons() {
+      const musicBtn = document.getElementById("musicBtn");
+      const sfxBtn = document.getElementById("sfxBtn");
+      const vibroBtn = document.getElementById("vibroBtn");
 
-      const starBox = document.getElementById("targetStarBox");
-      const gemBox = document.getElementById("targetGemBox");
-      const starRem = Math.max(0, state.starTarget - state.starsCollected);
-      const gemRem = Math.max(0, state.gemTarget - state.gemsCollected);
+      musicBtn.classList.toggle("off", sound.musicMuted);
+      sfxBtn.classList.toggle("off", sound.sfxMuted);
+      vibroBtn.classList.toggle("off", sound.vibroMuted);
 
-      starBox.style.display = starRem > 0 ? "flex" : "none";
-      gemBox.style.display = gemRem > 0 ? "flex" : "none";
-      document.getElementById("targetStarCount").textContent = starRem;
-      document.getElementById("targetGemCount").textContent = gemRem;
+      musicBtn.textContent = sound.musicMuted ? "♪✕" : "♪";
+      sfxBtn.textContent = sound.sfxMuted ? "🔇" : "🔊";
+      vibroBtn.textContent = sound.vibroMuted ? "📴" : "📳";
 
-      const swapBtn = document.getElementById("swapBtn");
-      const swapLeft = document.getElementById("swapLeft");
-      const swapTag = document.getElementById("swapTag");
+      document.getElementById("menuMusicToggle").textContent = `Music: ${sound.musicMuted ? "OFF" : "ON"}`;
+      document.getElementById("menuSfxToggle").textContent = `Sound Effects: ${sound.sfxMuted ? "OFF" : "ON"}`;
+      document.getElementById("menuVibroToggle").textContent = `Vibration: ${sound.vibroMuted ? "OFF" : "ON"}`;
+    }
 
-      const remainingSwaps = Math.max(0, CONFIG.MAX_SWAPS_PER_GAME - state.swapsUsed);
-      swapLeft.textContent = `${remainingSwaps}/${CONFIG.MAX_SWAPS_PER_GAME}`;
+    function toggleMusic() {
+      sound.setMusicMuted(!sound.musicMuted);
+      syncToggleButtons();
+    }
 
-      const elapsedSec = Math.floor((Date.now() - state.lastSwapTime) / 1000);
-      const cdLeft = state.lastSwapTime > 0 ? Math.max(0, CONFIG.SWAP_COOLDOWN_SEC - elapsedSec) : 0;
+    function toggleSfx() {
+      sound.setSfxMuted(!sound.sfxMuted);
+      if (!sound.sfxMuted) sound.onPickup();
+      syncToggleButtons();
+    }
 
-      if (remainingSwaps === 0) {
+    function toggleVibro() {
+      sound.setVibroMuted(!sound.vibroMuted);
+      if (!sound.vibroMuted) sound.vibrate("medium");
+      syncToggleButtons();
+    }
+
+    function updateUI() {
+      document.getElementById("scoreTxt").textContent = game.score.toLocaleString();
+      document.getElementById("bestScoreTxt").textContent = game.best.toLocaleString();
+
+      const starRem = Math.max(0, game.starGoal - game.starsGot);
+      const gemRem = Math.max(0, game.gemGoal - game.gemsGot);
+      document.getElementById("starChip").style.display = starRem > 0 ? "inline-flex" : "none";
+      document.getElementById("gemChip").style.display = gemRem > 0 ? "inline-flex" : "none";
+      document.getElementById("starRemTxt").textContent = starRem;
+      document.getElementById("gemRemTxt").textContent = gemRem;
+
+      const swapBtn = document.getElementById("swapTrayBtn");
+      const swapLeft = Math.max(0, CONFIG.MAX_SWAPS_PER_GAME - game.swapsUsed);
+      document.getElementById("swapCountTxt").textContent = `${swapLeft}/${CONFIG.MAX_SWAPS_PER_GAME}`;
+
+      const elapsed = Math.floor((Date.now() - game.lastSwapAt) / 1000);
+      const cd = game.lastSwapAt > 0 ? Math.max(0, CONFIG.SWAP_COOLDOWN_SEC - elapsed) : 0;
+
+      if (swapLeft === 0) {
         swapBtn.disabled = true;
-        swapTag.textContent = "DONE";
-      } else if (cdLeft > 0) {
+        document.getElementById("swapChipTxt").textContent = "USED";
+      } else if (cd > 0) {
         swapBtn.disabled = true;
-        swapTag.textContent = `${cdLeft}s`;
+        document.getElementById("swapChipTxt").textContent = `${cd}s`;
       } else {
         swapBtn.disabled = false;
-        swapTag.textContent = "AD";
+        document.getElementById("swapChipTxt").textContent = "AD";
       }
     }
 
     setInterval(() => {
-      if (!state.gameOver && state.lastSwapTime > 0) refreshHUD();
+      if (!game.gameOver && game.lastSwapAt > 0) updateUI();
     }, 1000);
 
-    function openGameOverModal() {
-      document.getElementById("goScoreVal").textContent = state.score.toLocaleString();
-      document.getElementById("goBestVal").textContent = state.best.toLocaleString();
+    function showGameOver() {
+      document.getElementById("goScoreTxt").textContent = game.score.toLocaleString();
+      document.getElementById("goBestTxt").textContent = game.best.toLocaleString();
 
-      const reviveBtn = document.getElementById("reviveAdBtn");
-      if (state.revivesUsed >= CONFIG.MAX_REVIVES_PER_GAME) {
+      const revivesLeft = Math.max(0, CONFIG.MAX_REVIVES_PER_GAME - game.revivesUsed);
+      const reviveBtn = document.getElementById("reviveActionBtn");
+
+      if (revivesLeft === 0) {
         reviveBtn.style.display = "none";
-        document.getElementById("goHeading").textContent = "ROUND OVER";
-        document.getElementById("goSubtext").textContent = "1 revive per game used. Ready for another run?";
+        document.getElementById("goTitle").textContent = "ROUND COMPLETE";
+        document.getElementById("goDesc").textContent = "Both game revives used. Start a new match anytime!";
       } else {
         reviveBtn.style.display = "flex";
-        document.getElementById("goHeading").textContent = "NO SPACE LEFT";
-        document.getElementById("goSubtext").textContent = "Watch one ad to clear the center 3×3 and keep playing.";
+        document.getElementById("goTitle").textContent = "NO SPACE LEFT";
+        document.getElementById("goDesc").textContent = "Watch one ad to clear the center 3×3 and keep playing.";
+        document.getElementById("reviveQuotaBadge").textContent = `AD • ${revivesLeft}/${CONFIG.MAX_REVIVES_PER_GAME} LEFT`;
       }
 
-      document.getElementById("gameOverModal").classList.add("active");
+      document.getElementById("gameOverModal").classList.add("open");
     }
 
-    function closeGameOverModal() {
-      document.getElementById("gameOverModal").classList.remove("active");
+    function hideGameOver() {
+      document.getElementById("gameOverModal").classList.remove("open");
     }
 
-    function openSettingsModal() {
-      document.getElementById("menuSoundBtn").textContent = `Sound: ${audio.muted ? "OFF" : "ON"}`;
-      document.getElementById("settingsModal").classList.add("active");
+    function openMenu() {
+      syncToggleButtons();
+      document.getElementById("menuModal").classList.add("open");
     }
 
-    function closeSettingsModal() {
-      document.getElementById("settingsModal").classList.remove("active");
+    function closeMenu() {
+      document.getElementById("menuModal").classList.remove("open");
     }
 
-    function toggleSound() {
-      audio.muted = !audio.muted;
-      localStorage.setItem("bb_muted", audio.muted ? "1" : "0");
-      document.getElementById("soundToggle").textContent = audio.muted ? "🔇" : "🔊";
-      document.getElementById("menuSoundBtn").textContent = `Sound: ${audio.muted ? "OFF" : "ON"}`;
-    }
+    document.getElementById("musicBtn").addEventListener("click", toggleMusic);
+    document.getElementById("sfxBtn").addEventListener("click", toggleSfx);
+    document.getElementById("vibroBtn").addEventListener("click", toggleVibro);
+    document.getElementById("menuMusicToggle").addEventListener("click", toggleMusic);
+    document.getElementById("menuSfxToggle").addEventListener("click", toggleSfx);
+    document.getElementById("menuVibroToggle").addEventListener("click", toggleVibro);
 
-    document.getElementById("swapBtn").addEventListener("click", onSwapBlocksClick);
-    document.getElementById("reviveAdBtn").addEventListener("click", onReviveClick);
-    document.getElementById("playAgainBtn").addEventListener("click", startNewMatch);
-    document.getElementById("soundToggle").addEventListener("click", toggleSound);
-    document.getElementById("soundToggle").textContent = audio.muted ? "🔇" : "🔊";
-    document.getElementById("settingsBtn").addEventListener("click", openSettingsModal);
-    document.getElementById("menuSoundBtn").addEventListener("click", toggleSound);
-    document.getElementById("menuRestartBtn").addEventListener("click", startNewMatch);
-    document.getElementById("menuCloseBtn").addEventListener("click", closeSettingsModal);
+    document.getElementById("menuBtn").addEventListener("click", openMenu);
+    document.getElementById("menuResumeBtn").addEventListener("click", closeMenu);
+    document.getElementById("menuRestartBtn").addEventListener("click", startFreshGame);
+    document.getElementById("swapTrayBtn").addEventListener("click", handleSwapAd);
+    document.getElementById("reviveActionBtn").addEventListener("click", handleReviveAd);
+    document.getElementById("newMatchActionBtn").addEventListener("click", startFreshGame);
 
-    document.getElementById("shareScoreBtn").addEventListener("click", () => {
-      const msg = encodeURIComponent(`👑 Scored ${state.score.toLocaleString()} in BlockBlast! Can you beat me?`);
-      const url = `https://t.me/share/url?url=${encodeURIComponent(window.location.href)}&text=${msg}`;
+    document.getElementById("shareActionBtn").addEventListener("click", () => {
+      const text = encodeURIComponent(`👑 Scored ${game.score.toLocaleString()} in BlockSnap! Can you beat my score?`);
+      const url = `https://t.me/share/url?url=${encodeURIComponent(window.location.href)}&text=${text}`;
       if (tg && typeof tg.openTelegramLink === "function") {
         tg.openTelegramLink(url);
       } else {
@@ -1223,104 +1396,101 @@
 
     /**
      * =========================================================================
-     * CANVAS GEOMETRY, GLOSSY BLOCK RENDERING & EFFECTS
+     * CANVAS RENDERER & POLISHED ARCADE VISUALS
      * =========================================================================
      */
     const canvas = document.getElementById("gameCanvas");
     const ctx = canvas.getContext("2d");
 
-    const view = {
+    const stage = {
       w: 0,
       h: 0,
       dpr: 1,
-      boardX: 0,
-      boardY: 0,
-      boardPx: 0,
-      cellPx: 0,
-      trayTop: 0,
+      bx: 0,
+      by: 0,
+      bSize: 0,
+      cSize: 0,
+      trayY: 0,
       trayH: 0,
-      slotPts: []
+      slots: []
     };
 
-    function handleResize() {
+    function resizeStage() {
       const rect = canvas.parentElement.getBoundingClientRect();
-      view.dpr = Math.min(window.devicePixelRatio || 1, 3);
-      view.w = rect.width;
-      view.h = rect.height;
+      stage.dpr = Math.min(window.devicePixelRatio || 1, 3);
+      stage.w = rect.width;
+      stage.h = rect.height;
 
-      canvas.width = Math.floor(view.w * view.dpr);
-      canvas.height = Math.floor(view.h * view.dpr);
-      ctx.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
+      canvas.width = Math.floor(stage.w * stage.dpr);
+      canvas.height = Math.floor(stage.h * stage.dpr);
+      ctx.setTransform(stage.dpr, 0, 0, stage.dpr, 0, 0);
 
-      const maxBoardH = view.h * 0.68;
-      const maxBoardW = view.w - 10;
-      view.boardPx = Math.floor(Math.min(maxBoardW, maxBoardH));
-      view.boardX = Math.floor((view.w - view.boardPx) / 2);
-      view.boardY = Math.floor((view.h * 0.70 - view.boardPx) / 2);
-      view.cellPx = view.boardPx / CONFIG.GRID_SIZE;
+      const maxH = stage.h * 0.67;
+      const maxW = stage.w - 10;
+      stage.bSize = Math.floor(Math.min(maxW, maxH));
+      stage.bx = Math.floor((stage.w - stage.bSize) / 2);
+      stage.by = Math.floor((stage.h * 0.69 - stage.bSize) / 2);
+      stage.cSize = stage.bSize / CONFIG.GRID_SIZE;
 
-      view.trayTop = view.boardY + view.boardPx + 12;
-      view.trayH = Math.max(92, view.h - view.trayTop - 36);
+      stage.trayY = stage.by + stage.bSize + 12;
+      stage.trayH = Math.max(92, stage.h - stage.trayY - 34);
 
-      const colW = view.w / 3;
-      const midY = view.trayTop + view.trayH * 0.5;
-      view.slotPts = [
-        { x: colW * 0.5, y: midY },
-        { x: colW * 1.5, y: midY },
-        { x: colW * 2.5, y: midY }
+      const colW = stage.w / 3;
+      const cy = stage.trayY + stage.trayH * 0.5;
+      stage.slots = [
+        { x: colW * 0.5, y: cy },
+        { x: colW * 1.5, y: cy },
+        { x: colW * 2.5, y: cy }
       ];
     }
 
-    window.addEventListener("resize", handleResize);
+    window.addEventListener("resize", resizeStage);
 
-    function getCellCenter(r, c) {
+    function cellCenter(r, c) {
       return {
-        x: view.boardX + (c + 0.5) * view.cellPx,
-        y: view.boardY + (r + 0.5) * view.cellPx
+        x: stage.bx + (c + 0.5) * stage.cSize,
+        y: stage.by + (r + 0.5) * stage.cSize
       };
     }
 
-    function spawnBlockBurst(r, c, colorKey) {
-      const center = getCellCenter(r, c);
-      const pal = PALETTES[colorKey] || PALETTES.blue;
+    function spawnBurst(r, c, colorKey) {
+      const pt = cellCenter(r, c);
+      const theme = BLOCK_THEMES[colorKey] || BLOCK_THEMES.blue;
       for (let i = 0; i < 8; i++) {
-        const ang = (Math.PI * 2 * i) / 8 + Math.random() * 0.4;
-        const spd = 2.2 + Math.random() * 4.5;
-        state.particles.push({
-          x: center.x,
-          y: center.y,
+        const ang = (Math.PI * 2 * i) / 8 + Math.random() * 0.35;
+        const spd = 2 + Math.random() * 4.2;
+        game.particles.push({
+          x: pt.x,
+          y: pt.y,
           vx: Math.cos(ang) * spd,
-          vy: Math.sin(ang) * spd - 1.5,
-          size: 5 + Math.random() * 6,
-          color: i % 2 === 0 ? pal.light : pal.base,
+          vy: Math.sin(ang) * spd - 1.4,
+          size: 4.5 + Math.random() * 5.5,
+          color: i % 2 === 0 ? theme.light : theme.base,
           alpha: 1,
           rot: Math.random() * Math.PI
         });
       }
     }
 
-    function spawnFlyingCollectible(x, y, kind) {
-      const targetEl = kind === "star"
-        ? document.getElementById("targetStarBox")
-        : document.getElementById("targetGemBox");
-      const tRect = targetEl.getBoundingClientRect();
-      const cRect = canvas.getBoundingClientRect();
-
-      state.flyingCollectibles.push({
+    function spawnFlyer(x, y, kind) {
+      const chip = document.getElementById(kind === "star" ? "starChip" : "gemChip");
+      const cRect = chip.getBoundingClientRect();
+      const gRect = canvas.getBoundingClientRect();
+      game.flyers.push({
         x,
         y,
-        tx: tRect.left - cRect.left + tRect.width / 2,
-        ty: tRect.top - cRect.top + tRect.height / 2,
+        tx: cRect.left - gRect.left + cRect.width / 2,
+        ty: cRect.top - gRect.top + cRect.height / 2,
         kind,
-        t: 0
+        p: 0
       });
     }
 
     function addPopup(x, y, text, color) {
-      state.floatingPopups.push({ x, y, text, color, alpha: 1, vy: -1.3 });
+      game.popups.push({ x, y, text, color, alpha: 1, vy: -1.25 });
     }
 
-    function roundPath(x, y, w, h, r) {
+    function roundedBox(x, y, w, h, r) {
       const rad = Math.min(r, w / 2, h / 2);
       ctx.beginPath();
       ctx.moveTo(x + rad, y);
@@ -1331,293 +1501,259 @@
       ctx.closePath();
     }
 
-    /**
-     * Draws a glossy 3D beveled arcade block matching the screenshot style
-     */
-    function drawGlossyBlock(x, y, size, colorKey, alpha = 1, collectible = null) {
-      const pal = PALETTES[colorKey] || PALETTES.blue;
-      const pad = Math.max(1.5, size * 0.045);
-      const bx = x + pad;
-      const by = y + pad;
-      const bs = size - pad * 2;
-      const rad = Math.max(5, bs * 0.2);
+    function drawTile(x, y, size, colorKey, alpha = 1, item = null) {
+      const theme = BLOCK_THEMES[colorKey] || BLOCK_THEMES.blue;
+      const gap = Math.max(1.5, size * 0.045);
+      const tx = x + gap;
+      const ty = y + gap;
+      const ts = size - gap * 2;
+      const rad = Math.max(5, ts * 0.21);
 
       ctx.save();
       ctx.globalAlpha = alpha;
 
-      // Outer glow / shadow
-      ctx.shadowColor = "rgba(8, 13, 32, 0.38)";
+      ctx.shadowColor = "rgba(7, 12, 30, 0.42)";
       ctx.shadowBlur = 6;
       ctx.shadowOffsetY = 3;
 
-      roundPath(bx, by, bs, bs, rad);
-      ctx.fillStyle = pal.base;
+      roundedBox(tx, ty, ts, ts, rad);
+      ctx.fillStyle = theme.base;
       ctx.fill();
 
       ctx.shadowColor = "transparent";
       ctx.clip();
 
-      // Top glossy highlight bevel
-      const topGrad = ctx.createLinearGradient(bx, by, bx, by + bs * 0.45);
-      topGrad.addColorStop(0, pal.light);
+      // Top highlight & bottom bevel
+      const topGrad = ctx.createLinearGradient(tx, ty, tx, ty + ts * 0.48);
+      topGrad.addColorStop(0, theme.light);
       topGrad.addColorStop(1, "rgba(255,255,255,0)");
       ctx.fillStyle = topGrad;
-      ctx.fillRect(bx, by, bs, bs * 0.45);
+      ctx.fillRect(tx, ty, ts, ts * 0.48);
 
-      // Bottom shaded bevel
-      const botGrad = ctx.createLinearGradient(bx, by + bs * 0.55, bx, by + bs);
+      const botGrad = ctx.createLinearGradient(tx, ty + ts * 0.55, tx, ty + ts);
       botGrad.addColorStop(0, "rgba(0,0,0,0)");
-      botGrad.addColorStop(1, pal.dark);
+      botGrad.addColorStop(1, theme.dark);
       ctx.fillStyle = botGrad;
-      ctx.fillRect(bx, by + bs * 0.55, bs, bs * 0.45);
+      ctx.fillRect(tx, ty + ts * 0.55, ts, ts * 0.45);
 
-      // Crisp inner highlight frame
-      roundPath(bx + 1.5, by + 1.5, bs - 3, bs - 3, Math.max(4, rad - 1));
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.35)";
-      ctx.lineWidth = 1.5;
+      // Subtle inner specular frame
+      roundedBox(tx + 1.5, ty + 1.5, ts - 3, ts - 3, Math.max(4, rad - 1));
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.34)";
+      ctx.lineWidth = 1.4;
       ctx.stroke();
 
-      // Collectible Star or Gem emblem inside block
-      if (collectible === "star") {
-        ctx.font = `${Math.floor(bs * 0.58)}px sans-serif`;
+      if (item === "star") {
+        ctx.font = `${Math.floor(ts * 0.56)}px sans-serif`;
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        ctx.fillText("⭐", bx + bs / 2, by + bs / 2 + 1);
-      } else if (collectible === "gem") {
-        ctx.font = `${Math.floor(bs * 0.58)}px sans-serif`;
+        ctx.fillText("⭐", tx + ts / 2, ty + ts / 2 + 1);
+      } else if (item === "gem") {
+        ctx.font = `${Math.floor(ts * 0.56)}px sans-serif`;
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        ctx.fillText("✳️", bx + bs / 2, by + bs / 2 + 1);
+        ctx.fillText("✳️", tx + ts / 2, ty + ts / 2 + 1);
       }
 
       ctx.restore();
     }
 
-    function renderFrame(dt) {
-      ctx.clearRect(0, 0, view.w, view.h);
-
+    function drawFrame(dt) {
+      ctx.clearRect(0, 0, stage.w, stage.h);
       ctx.save();
-      if (state.shakeTimer > 0) {
-        state.shakeTimer -= dt;
-        const mag = state.shakePower * (state.shakeTimer / 0.22);
-        ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
+
+      if (game.shakeTime > 0) {
+        game.shakeTime -= dt;
+        const m = game.shakeMag * (game.shakeTime / 0.22);
+        ctx.translate((Math.random() - 0.5) * m, (Math.random() - 0.5) * m);
       }
 
-      // 1. Dark Navy Board Container with Glowing Frame
+      // Board Shell
       const pad = 6;
       ctx.save();
-      ctx.shadowColor = "rgba(10, 16, 42, 0.55)";
+      ctx.shadowColor = "rgba(7, 12, 34, 0.58)";
       ctx.shadowBlur = 22;
       ctx.shadowOffsetY = 8;
-      roundPath(view.boardX - pad, view.boardY - pad, view.boardPx + pad * 2, view.boardPx + pad * 2, 18);
-      ctx.fillStyle = "#17203E";
+      roundedBox(stage.bx - pad, stage.by - pad, stage.bSize + pad * 2, stage.bSize + pad * 2, 18);
+      ctx.fillStyle = "#141D3B";
       ctx.fill();
       ctx.restore();
 
-      roundPath(view.boardX - pad, view.boardY - pad, view.boardPx + pad * 2, view.boardPx + pad * 2, 18);
-      ctx.strokeStyle = "rgba(148, 174, 255, 0.35)";
-      ctx.lineWidth = 2;
+      roundedBox(stage.bx - pad, stage.by - pad, stage.bSize + pad * 2, stage.bSize + pad * 2, 18);
+      ctx.strokeStyle = "rgba(165, 190, 255, 0.32)";
+      ctx.lineWidth = 1.8;
       ctx.stroke();
 
-      // 2. Empty Grid Cells
+      // Grid Wells
       for (let r = 0; r < CONFIG.GRID_SIZE; r++) {
         for (let c = 0; c < CONFIG.GRID_SIZE; c++) {
-          const cx = view.boardX + c * view.cellPx;
-          const cy = view.boardY + r * view.cellPx;
-          roundPath(cx + 1.5, cy + 1.5, view.cellPx - 3, view.cellPx - 3, 6);
-          ctx.fillStyle = "#222E54";
+          roundedBox(
+            stage.bx + c * stage.cSize + 1.5,
+            stage.by + r * stage.cSize + 1.5,
+            stage.cSize - 3,
+            stage.cSize - 3,
+            6
+          );
+          ctx.fillStyle = "#1F2B52";
           ctx.fill();
         }
       }
 
-      // 3. Line-Clear Preview Glow (Highlights rows & cols about to clear)
-      if (state.hoverPos) {
-        const { rows, cols } = state.linePreview;
-        rows.forEach(r => {
-          ctx.fillStyle = "rgba(255, 226, 112, 0.22)";
-          ctx.fillRect(view.boardX, view.boardY + r * view.cellPx, view.boardPx, view.cellPx);
+      // Line Clear Preview
+      if (game.hoverCell) {
+        game.previewLines.rows.forEach(r => {
+          ctx.fillStyle = "rgba(255, 224, 110, 0.2)";
+          ctx.fillRect(stage.bx, stage.by + r * stage.cSize, stage.bSize, stage.cSize);
         });
-        cols.forEach(c => {
-          ctx.fillStyle = "rgba(255, 226, 112, 0.22)";
-          ctx.fillRect(view.boardX + c * view.cellPx, view.boardY, view.cellPx, view.boardPx);
+        game.previewLines.cols.forEach(c => {
+          ctx.fillStyle = "rgba(255, 224, 110, 0.2)";
+          ctx.fillRect(stage.bx + c * stage.cSize, stage.by, stage.cSize, stage.bSize);
         });
       }
 
-      // 4. Placed Blocks on Grid
+      // Placed Tiles
       for (let r = 0; r < CONFIG.GRID_SIZE; r++) {
         for (let c = 0; c < CONFIG.GRID_SIZE; c++) {
-          const cell = state.grid[r][c];
+          const cell = game.grid[r][c];
           if (cell) {
-            drawGlossyBlock(
-              view.boardX + c * view.cellPx,
-              view.boardY + r * view.cellPx,
-              view.cellPx,
-              cell.color,
-              1,
-              cell.collectible
-            );
+            drawTile(stage.bx + c * stage.cSize, stage.by + r * stage.cSize, stage.cSize, cell.color, 1, cell.item);
           }
         }
       }
 
-      // 5. Ghost Preview When Hovering Valid Spot
-      if (state.dragIdx !== -1 && state.hoverPos) {
-        const piece = state.tray[state.dragIdx];
-        if (piece) {
-          for (const [dr, dc] of piece.cells) {
-            drawGlossyBlock(
-              view.boardX + (state.hoverPos.c + dc) * view.cellPx,
-              view.boardY + (state.hoverPos.r + dr) * view.cellPx,
-              view.cellPx,
-              piece.color,
+      // Ghost Placement
+      if (game.dragIndex !== -1 && game.hoverCell) {
+        const p = game.tray[game.dragIndex];
+        if (p) {
+          for (const [dr, dc] of p.cells) {
+            drawTile(
+              stage.bx + (game.hoverCell.c + dc) * stage.cSize,
+              stage.by + (game.hoverCell.r + dr) * stage.cSize,
+              stage.cSize,
+              p.color,
               0.42
             );
           }
         }
       }
 
-      // 6. Luminous Row/Column Beams on Clear
-      for (let i = state.beamFlashes.length - 1; i >= 0; i--) {
-        const b = state.beamFlashes[i];
-        b.alpha -= dt * 2.6;
-        if (b.alpha <= 0) {
-          state.beamFlashes.splice(i, 1);
-          continue;
-        }
+      // Clear Beams
+      for (let i = game.beams.length - 1; i >= 0; i--) {
+        const b = game.beams[i];
+        b.alpha -= dt * 2.7;
+        if (b.alpha <= 0) { game.beams.splice(i, 1); continue; }
         ctx.save();
         ctx.globalAlpha = b.alpha;
-        ctx.fillStyle = b.color.light;
-        if (b.type === "row") {
-          ctx.fillRect(view.boardX, view.boardY + b.index * view.cellPx, view.boardPx, view.cellPx);
+        ctx.fillStyle = b.theme.light;
+        if (b.axis === "row") {
+          ctx.fillRect(stage.bx, stage.by + b.idx * stage.cSize, stage.bSize, stage.cSize);
         } else {
-          ctx.fillRect(view.boardX + b.index * view.cellPx, view.boardY, view.cellPx, view.boardPx);
+          ctx.fillRect(stage.bx + b.idx * stage.cSize, stage.by, stage.cSize, stage.bSize);
         }
         ctx.restore();
       }
 
-      // 7. Bottom 3-Piece Tray
-      const trayCell = Math.min(view.cellPx * 0.55, 22);
-      state.tray.forEach((piece, idx) => {
-        if (!piece || piece.used || idx === state.dragIdx) return;
-        if (piece.popScale < 1) {
-          piece.popScale = Math.min(1, piece.popScale + dt * 5);
-        }
+      // Tray Pieces
+      const miniPx = Math.min(stage.cSize * 0.54, 22);
+      game.tray.forEach((p, idx) => {
+        if (!p || p.used || idx === game.dragIndex) return;
+        if (p.scale < 1) p.scale = Math.min(1, p.scale + dt * 5);
 
-        const slot = view.slotPts[idx];
-        const fits = canPieceFitAny(piece);
-        const pw = piece.cols * trayCell;
-        const ph = piece.rows * trayCell;
+        const slot = stage.slots[idx];
+        const fits = hasAnyMove(p);
+        const pw = p.cols * miniPx;
+        const ph = p.rows * miniPx;
 
         ctx.save();
         ctx.translate(slot.x, slot.y);
-        ctx.scale(piece.popScale, piece.popScale);
-        for (const [dr, dc] of piece.cells) {
-          drawGlossyBlock(
-            -pw / 2 + dc * trayCell,
-            -ph / 2 + dr * trayCell,
-            trayCell,
-            piece.color,
-            fits ? 1 : 0.35
-          );
+        ctx.scale(p.scale, p.scale);
+        for (const [dr, dc] of p.cells) {
+          drawTile(-pw / 2 + dc * miniPx, -ph / 2 + dr * miniPx, miniPx, p.color, fits ? 1 : 0.34);
         }
         ctx.restore();
       });
 
-      // 8. Dragged Piece Floating Above Thumb
-      if (state.dragIdx !== -1) {
-        const piece = state.tray[state.dragIdx];
-        if (piece) {
-          const dragCell = view.cellPx * 0.96;
-          const pw = piece.cols * dragCell;
-          const ph = piece.rows * dragCell;
-          const dx = state.pointerX;
-          const dy = state.pointerY - CONFIG.THUMB_OFFSET_Y;
-
-          for (const [dr, dc] of piece.cells) {
-            drawGlossyBlock(
-              dx - pw / 2 + dc * dragCell,
-              dy - ph / 2 + dr * dragCell,
-              dragCell,
-              piece.color,
-              0.96
-            );
+      // Dragged Piece
+      if (game.dragIndex !== -1) {
+        const p = game.tray[game.dragIndex];
+        if (p) {
+          const dPx = stage.cSize * 0.96;
+          const pw = p.cols * dPx;
+          const ph = p.rows * dPx;
+          const dx = game.ptrX;
+          const dy = game.ptrY - CONFIG.THUMB_OFFSET_Y;
+          for (const [dr, dc] of p.cells) {
+            drawTile(dx - pw / 2 + dc * dPx, dy - ph / 2 + dr * dPx, dPx, p.color, 0.96);
           }
         }
       }
 
-      // 9. Revive Shockwave
-      if (state.reviveFlash) {
-        const rf = state.reviveFlash;
-        rf.radius += dt * 480;
-        rf.alpha -= dt * 1.6;
-        if (rf.alpha <= 0) {
-          state.reviveFlash = null;
+      // Revive Pulse Wave
+      if (game.pulseWave) {
+        const pw = game.pulseWave;
+        pw.radius += dt * 460;
+        pw.alpha -= dt * 1.5;
+        if (pw.alpha <= 0) {
+          game.pulseWave = null;
         } else {
           ctx.save();
           ctx.beginPath();
-          ctx.arc(rf.x, rf.y, rf.radius, 0, Math.PI * 2);
-          ctx.strokeStyle = `rgba(110, 231, 183, ${rf.alpha})`;
+          ctx.arc(pw.x, pw.y, pw.radius, 0, Math.PI * 2);
+          ctx.strokeStyle = `rgba(110, 231, 183, ${pw.alpha})`;
           ctx.lineWidth = 6;
           ctx.stroke();
           ctx.restore();
         }
       }
 
-      // 10. Block Shatter Particles
-      for (let i = state.particles.length - 1; i >= 0; i--) {
-        const p = state.particles[i];
-        p.x += p.vx;
-        p.y += p.vy;
-        p.vy += 0.25;
-        p.rot += 0.14;
-        p.alpha -= dt * 1.8;
-        if (p.alpha <= 0) {
-          state.particles.splice(i, 1);
-          continue;
-        }
+      // Burst Particles
+      for (let i = game.particles.length - 1; i >= 0; i--) {
+        const pt = game.particles[i];
+        pt.x += pt.vx;
+        pt.y += pt.vy;
+        pt.vy += 0.24;
+        pt.rot += 0.14;
+        pt.alpha -= dt * 1.8;
+        if (pt.alpha <= 0) { game.particles.splice(i, 1); continue; }
         ctx.save();
-        ctx.globalAlpha = p.alpha;
-        ctx.translate(p.x, p.y);
-        ctx.rotate(p.rot);
-        ctx.fillStyle = p.color;
-        roundPath(-p.size / 2, -p.size / 2, p.size, p.size, 3);
+        ctx.globalAlpha = pt.alpha;
+        ctx.translate(pt.x, pt.y);
+        ctx.rotate(pt.rot);
+        ctx.fillStyle = pt.color;
+        roundedBox(-pt.size / 2, -pt.size / 2, pt.size, pt.size, 3);
         ctx.fill();
         ctx.restore();
       }
 
-      // 11. Flying Stars & Gems
-      for (let i = state.flyingCollectibles.length - 1; i >= 0; i--) {
-        const fc = state.flyingCollectibles[i];
-        fc.t = Math.min(1, fc.t + dt * 2.4);
-        const ease = 1 - Math.pow(1 - fc.t, 3);
-        const cx = fc.x + (fc.tx - fc.x) * ease;
-        const cy = fc.y + (fc.ty - fc.y) * ease - Math.sin(fc.t * Math.PI) * 36;
+      // Flying Stars & Gems
+      for (let i = game.flyers.length - 1; i >= 0; i--) {
+        const fl = game.flyers[i];
+        fl.p = Math.min(1, fl.p + dt * 2.4);
+        const e = 1 - Math.pow(1 - fl.p, 3);
+        const fx = fl.x + (fl.tx - fl.x) * e;
+        const fy = fl.y + (fl.ty - fl.y) * e - Math.sin(fl.p * Math.PI) * 34;
 
         ctx.save();
         ctx.font = "22px sans-serif";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        ctx.fillText(fc.kind === "star" ? "⭐" : "✳️", cx, cy);
+        ctx.fillText(fl.kind === "star" ? "⭐" : "✳️", fx, fy);
         ctx.restore();
 
-        if (fc.t >= 1) state.flyingCollectibles.splice(i, 1);
+        if (fl.p >= 1) game.flyers.splice(i, 1);
       }
 
-      // 12. Floating Score Popups
-      for (let i = state.floatingPopups.length - 1; i >= 0; i--) {
-        const fp = state.floatingPopups[i];
-        fp.y += fp.vy;
-        fp.alpha -= dt * 1.15;
-        if (fp.alpha <= 0) {
-          state.floatingPopups.splice(i, 1);
-          continue;
-        }
+      // Floating Score Popups
+      for (let i = game.popups.length - 1; i >= 0; i--) {
+        const pop = game.popups[i];
+        pop.y += pop.vy;
+        pop.alpha -= dt * 1.15;
+        if (pop.alpha <= 0) { game.popups.splice(i, 1); continue; }
         ctx.save();
-        ctx.globalAlpha = fp.alpha;
-        ctx.font = "900 18px sans-serif";
+        ctx.globalAlpha = pop.alpha;
+        ctx.font = "900 17px sans-serif";
         ctx.textAlign = "center";
-        ctx.fillStyle = fp.color;
-        ctx.fillText(fp.text, fp.x, fp.y);
+        ctx.fillStyle = pop.color;
+        ctx.fillText(pop.text, pop.x, pop.y);
         ctx.restore();
       }
 
@@ -1626,110 +1762,104 @@
 
     /**
      * =========================================================================
-     * TOUCH & POINTER CONTROLS
+     * POINTER INPUT
      * =========================================================================
      */
-    function localPoint(e) {
-      const rect = canvas.getBoundingClientRect();
-      return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    function getLocalPt(e) {
+      const r = canvas.getBoundingClientRect();
+      return { x: e.clientX - r.left, y: e.clientY - r.top };
     }
 
-    function refreshHover() {
-      const piece = state.tray[state.dragIdx];
-      if (!piece) {
-        state.hoverPos = null;
-        state.linePreview = { rows: [], cols: [] };
+    function refreshHoverCell() {
+      const p = game.tray[game.dragIndex];
+      if (!p) {
+        game.hoverCell = null;
+        game.previewLines = { rows: [], cols: [] };
         return;
       }
+      const dPx = stage.cSize * 0.96;
+      const topX = game.ptrX - (p.cols * dPx) / 2;
+      const topY = (game.ptrY - CONFIG.THUMB_OFFSET_Y) - (p.rows * dPx) / 2;
+      const c = Math.round((topX - stage.bx) / stage.cSize);
+      const r = Math.round((topY - stage.by) / stage.cSize);
 
-      const dragCell = view.cellPx * 0.96;
-      const topLeftX = state.pointerX - (piece.cols * dragCell) / 2;
-      const topLeftY = (state.pointerY - CONFIG.THUMB_OFFSET_Y) - (piece.rows * dragCell) / 2;
-
-      const c = Math.round((topLeftX - view.boardX) / view.cellPx);
-      const r = Math.round((topLeftY - view.boardY) / view.cellPx);
-
-      if (canFitAt(piece, r, c)) {
-        state.hoverPos = { r, c };
-        state.linePreview = previewLinesFor(piece, r, c);
+      if (canPlace(p, r, c)) {
+        game.hoverCell = { r, c };
+        game.previewLines = getLinePreview(p, r, c);
       } else {
-        state.hoverPos = null;
-        state.linePreview = { rows: [], cols: [] };
+        game.hoverCell = null;
+        game.previewLines = { rows: [], cols: [] };
       }
     }
 
     canvas.addEventListener("pointerdown", (e) => {
-      if (state.gameOver) return;
-      audio.ensureCtx();
-      const pt = localPoint(e);
+      if (game.gameOver) return;
+      sound.init();
+      const pt = getLocalPt(e);
 
-      if (pt.y >= view.trayTop - 10) {
+      if (pt.y >= stage.trayY - 12) {
         let bestIdx = -1;
         let bestDist = Infinity;
-
-        view.slotPts.forEach((slot, idx) => {
-          const p = state.tray[idx];
+        stage.slots.forEach((slot, idx) => {
+          const p = game.tray[idx];
           if (!p || p.used) return;
           const d = Math.hypot(pt.x - slot.x, pt.y - slot.y);
-          if (d < view.w / 4 && d < bestDist) {
+          if (d < stage.w / 4 && d < bestDist) {
             bestDist = d;
             bestIdx = idx;
           }
         });
 
         if (bestIdx !== -1) {
-          state.dragIdx = bestIdx;
-          state.pointerX = pt.x;
-          state.pointerY = pt.y;
+          game.dragIndex = bestIdx;
+          game.ptrX = pt.x;
+          game.ptrY = pt.y;
           canvas.setPointerCapture(e.pointerId);
-          audio.pickup();
-          haptic("light");
-          refreshHover();
+          sound.onPickup();
+          sound.vibrate("light");
+          refreshHoverCell();
         }
       }
     });
 
     canvas.addEventListener("pointermove", (e) => {
-      if (state.dragIdx === -1) return;
-      const pt = localPoint(e);
-      state.pointerX = pt.x;
-      state.pointerY = pt.y;
-      refreshHover();
+      if (game.dragIndex === -1) return;
+      const pt = getLocalPt(e);
+      game.ptrX = pt.x;
+      game.ptrY = pt.y;
+      refreshHoverCell();
     });
 
-    function endDrag(e) {
-      if (state.dragIdx === -1) return;
+    function finishPointer(e) {
+      if (game.dragIndex === -1) return;
       if (e && canvas.hasPointerCapture(e.pointerId)) {
         canvas.releasePointerCapture(e.pointerId);
       }
-
-      if (state.hoverPos) {
-        placeDraggedPiece(state.dragIdx, state.hoverPos.r, state.hoverPos.c);
+      if (game.hoverCell) {
+        commitDrop(game.dragIndex, game.hoverCell.r, game.hoverCell.c);
       } else {
-        audio.invalid();
+        sound.onReject();
       }
-
-      state.dragIdx = -1;
-      state.hoverPos = null;
-      state.linePreview = { rows: [], cols: [] };
+      game.dragIndex = -1;
+      game.hoverCell = null;
+      game.previewLines = { rows: [], cols: [] };
     }
 
-    canvas.addEventListener("pointerup", endDrag);
-    canvas.addEventListener("pointercancel", endDrag);
+    canvas.addEventListener("pointerup", finishPointer);
+    canvas.addEventListener("pointercancel", finishPointer);
 
-    /**
-     * =========================================================================
-     * START LOOP
-     * =========================================================================
-     */
-    handleResize();
-    startNewMatch();
+    // Start ambient music gently on first user tap anywhere
+    window.addEventListener("pointerdown", () => sound.init(), { once: true });
 
-    let prevNow = performance.now();
+    resizeStage();
+    syncToggleButtons();
+    startFreshGame();
+
+    let prevTime = performance.now();
     function loop(now) {
-      const dt = Math.min(0.05, (now - prevNow) / 1000);
-      prevNow = now;
-      renderFrame(dt);
+      const dt = Math.min(0.05, (now - prevTime) / 1000);
+      prevTime = now;
+      drawFrame(dt);
       requestAnimationFrame(loop);
     }
     requestAnimationFrame(loop);
