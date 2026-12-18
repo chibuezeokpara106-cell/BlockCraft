@@ -23,8 +23,8 @@ body:after{background:radial-gradient(circle,#ff4f9a55,transparent 65%);bottom:-
 .ico,.ico-sm{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
 .top-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:48px}
 .brand-lockup{display:flex;align-items:center;gap:9px;min-width:0}
-.brand-mark{width:34px;height:34px;display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:3px;border-radius:11px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);transform:rotate(-6deg);flex-shrink:0}
-.brand-mark i{display:block;border-radius:4px;background:linear-gradient(180deg,#d9ccff,#8065e9 55%);box-shadow:0 2px 0 #4a3a9c}
+.brand-mark{width:34px;height:34px;display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:3px;border-radius:4px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);flex-shrink:0}
+.brand-mark i{display:block;border-radius:2px;background:linear-gradient(180deg,#d9ccff,#8065e9 55%);box-shadow:0 2px 0 #4a3a9c}
 .brand-mark i:nth-child(2){background:linear-gradient(180deg,#ffe0b8,#ff936f 55%);box-shadow:0 2px 0 #b5485a}
 .brand-mark i:nth-child(3){background:linear-gradient(180deg,#c9ffe9,#3fd6b0 55%);box-shadow:0 2px 0 #1e8077}
 .brand-mark i:nth-child(4){background:linear-gradient(180deg,#fff3b8,#f6c45c 55%);box-shadow:0 2px 0 #a8692a}
@@ -50,13 +50,13 @@ body:after{background:radial-gradient(circle,#ff4f9a55,transparent 65%);bottom:-
 .target-icon{width:13px;height:13px;display:inline-block}
 .target-icon.star{background:#ffd95a;clip-path:polygon(50% 0,62% 34%,100% 38%,72% 62%,80% 100%,50% 78%,20% 100%,28% 62%,0 38%,38% 34%)}
 .target-icon.gem{background:linear-gradient(135deg,#c7fff0,#54d8c6 60%,#398bd4);clip-path:polygon(25% 0,75% 0,100% 42%,50% 100%,0 42%)}
-.utility-row{display:flex;justify-content:center;gap:7px;margin-bottom:6px}
+.utility-row{display:flex;justify-content:center;gap:7px;margin-bottom:6px;position:relative;z-index:2}
 .util-btn{height:34px;padding:0 11px;border-radius:12px;border:0;border-bottom:3px solid #3b2a8f;background:linear-gradient(180deg,#7357e8,#5a3fd0);color:#fff;font-size:11px;font-weight:900;display:inline-flex;align-items:center;gap:5px;cursor:pointer;transition:transform .1s,border-width .1s}
 .util-btn.active{background:linear-gradient(180deg,#ffd66e,#f2a93b);border-bottom-color:#a56a12;color:#3a2400}
 .util-btn:disabled{opacity:.4;filter:grayscale(.5)}
 .util-btn:active:not(:disabled){transform:translateY(2px);border-bottom-width:1px}
 .ad-chip{font-size:9px;font-weight:900;color:#ffe08a;background:rgba(0,0,0,.28);padding:1px 5px;border-radius:6px}
-.canvas-wrap{flex:1;width:100%;min-height:0;position:relative}
+.canvas-wrap{flex:1;width:100%;min-height:0;position:relative;z-index:1}
 canvas#gameCanvas{display:block;width:100%;height:100%;touch-action:none}
 .bottom-nav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:4px;padding:6px;border-radius:22px;background:rgba(0,0,0,.35);border:1px solid var(--line);backdrop-filter:blur(10px)}
 .nav-btn{height:48px;border:0;border-radius:16px;background:transparent;color:var(--sub);font-size:10.5px;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;position:relative;transition:background .15s,color .15s,transform .1s}
@@ -81,18 +81,18 @@ canvas#gameCanvas{display:block;width:100%;height:100%;touch-action:none}
 .tab-btn.active{background:linear-gradient(180deg,#8b6dff,#6847e6);color:#fff;box-shadow:0 3px 0 #3b2a8f}
 .item-list{display:flex;flex-direction:column;gap:8px;text-align:left;margin-bottom:14px}
 #shopList{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.pcard{display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:18px;background:rgba(255,255,255,.06);border:1px solid var(--line)}
+.pcard{display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid var(--line)}
 .pcard.eq{border-color:var(--mint);box-shadow:0 0 0 1px var(--mint) inset,0 0 18px rgba(109,245,200,.2)}
-.pv{position:relative;height:88px;border-radius:13px;background:rgba(0,0,0,.28);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.pv{position:relative;height:88px;border-radius:10px;background:rgba(0,0,0,.28);display:flex;align-items:center;justify-content:center;overflow:hidden}
 .pv-blocks{display:grid;grid-template-columns:repeat(4,22px);gap:6px}
-.pv-blocks i{height:22px;border-radius:6px}
-.pv-board{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;padding:6px;width:80px;height:80px;border-radius:12px;border:1px solid rgba(255,255,255,.2)}
-.pv-board i{border-radius:3px}
+.pv-blocks i{height:22px;border-radius:2px}
+.pv-board{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;padding:6px;width:80px;height:80px;border-radius:6px;border:1px solid rgba(255,255,255,.2)}
+.pv-board i{border-radius:2px}
 .pv-sound{display:flex;gap:5px;align-items:center;height:40px;margin-bottom:14px}
-.pv-sound b{width:6px;border-radius:4px;background:linear-gradient(180deg,#c9b7ff,#6a4ae0);height:14px}
+.pv-sound b{width:6px;border-radius:2px;background:linear-gradient(180deg,#c9b7ff,#6a4ae0);height:14px}
 .pv-sound b:nth-child(2){height:28px}.pv-sound b:nth-child(3){height:38px}.pv-sound b:nth-child(4){height:22px}.pv-sound b:nth-child(5){height:12px}
 .try{position:absolute;bottom:5px;left:50%;transform:translateX(-50%);padding:3px 12px;border-radius:99px;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:11px;font-weight:900;cursor:pointer}
-.pv-boost{font-size:40px;color:#fff}
+.pv-boost{font-size:32px;font-weight:900;color:#fff}
 .pn{font-size:13px;font-weight:900;padding:0 2px}.pd{font-size:11px;color:var(--sub);line-height:1.3;padding:0 2px;min-height:28px}
 .shop-card{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 12px;border-radius:16px;background:rgba(255,255,255,.06);border:1px solid var(--line)}
 .shop-info{display:flex;flex-direction:column;gap:2px;min-width:0}
@@ -121,30 +121,28 @@ canvas#gameCanvas{display:block;width:100%;height:100%;touch-action:none}
 .pod{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;font-size:12px}
 .pod em{font-style:normal;font-weight:800;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pod b{color:var(--gold);font-size:13px}
 .pod .av{width:42px;height:42px;font-size:17px}.pod.p1 .av{width:52px;height:52px;box-shadow:0 0 0 3px var(--gold),0 0 22px rgba(255,207,90,.6)}
-.pl{width:100%;border-radius:12px 12px 0 0;display:flex;align-items:flex-start;justify-content:center;padding-top:6px;font-size:20px;font-weight:900;background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.05))}
+.pl{width:100%;border-radius:10px 10px 0 0;display:flex;align-items:flex-start;justify-content:center;padding-top:6px;font-size:20px;font-weight:900;background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.05))}
 .p1 .pl{height:70px;background:linear-gradient(180deg,#ffd66e,#b9812a);color:#3a2400}.p2 .pl{height:50px}.p3 .pl{height:36px}
 .pod.me em{color:var(--gold)}
-#home{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;background:linear-gradient(170deg,#241a6e,#0c0a26 60%,#080f2e);transition:opacity .45s,transform .45s;overflow:hidden}
+#home{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;background:linear-gradient(170deg,#241a6e,#0c0a26 60%,#080f2e);transition:opacity .45s,transform .45s;overflow:hidden}
 #home.hide{opacity:0;pointer-events:none;transform:scale(1.06)}
-.floaters i{position:absolute;bottom:-70px;border-radius:24%;opacity:.5;animation:rise linear infinite}
-@keyframes rise{to{transform:translateY(-120vh) rotate(220deg)}}
+.floaters i{position:absolute;bottom:-70px;border-radius:4px;opacity:.45;animation:rise linear infinite}
+@keyframes rise{to{transform:translateY(-120vh) rotate(180deg)}}
 .hm-logo{text-align:center;position:relative;margin-bottom:6px}
-.hm-logo .brand-mark{width:74px;height:74px;margin:0 auto 14px;border-radius:22px;gap:6px;padding:7px}
+.hm-logo .brand-mark{width:74px;height:74px;margin:0 auto 14px;border-radius:10px;gap:6px;padding:7px}
 .hm-logo h1{font-size:50px;line-height:.95;font-weight:900;letter-spacing:.02em;text-shadow:0 4px 0 #4a2fb3,0 8px 30px rgba(157,123,255,.7)}
 .hm-logo h1 span{display:block;color:#ffd66e;text-shadow:0 4px 0 #a56a12,0 8px 30px rgba(255,207,90,.5)}
 .hm-logo p{margin-top:10px;color:var(--sub);font-size:14px;font-weight:700}
 .hm-stats{display:flex;gap:8px;position:relative}
 .hm-stats div{padding:7px 14px;border-radius:14px;background:rgba(0,0,0,.35);border:1px solid var(--line);font-size:12px;color:var(--sub);font-weight:700;text-align:center}
 .hm-stats b{display:block;font-size:20px;color:#fff}
-.play-btn{position:relative;width:min(280px,80%);padding:16px;border:0;border-bottom:6px solid #15805f;border-radius:22px;background:linear-gradient(180deg,#8cffd8,#2fd6a0);color:#05382b;font-size:26px;font-weight:900;letter-spacing:.06em;cursor:pointer;animation:beat 1.6s ease-in-out infinite;box-shadow:0 10px 40px rgba(60,230,180,.35)}
+.play-btn{position:relative;width:min(280px,80%);padding:16px;border:0;border-bottom:6px solid #15805f;border-radius:18px;background:linear-gradient(180deg,#8cffd8,#2fd6a0);color:#05382b;font-size:26px;font-weight:900;letter-spacing:.06em;cursor:pointer;animation:beat 1.6s ease-in-out infinite;box-shadow:0 10px 40px rgba(60,230,180,.35)}
 .play-btn:active{transform:translateY(3px);border-bottom-width:3px;animation:none}
 @keyframes beat{50%{transform:scale(1.04)}}
 .mode-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;max-width:340px;position:relative}
-.mode-row button{padding:10px 4px;border-radius:16px;border:2px solid var(--line);background:rgba(0,0,0,.3);color:#fff;cursor:pointer;font-weight:900;font-size:14px}
+.mode-row button{padding:10px 4px;border-radius:14px;border:2px solid var(--line);background:rgba(0,0,0,.3);color:#fff;cursor:pointer;font-weight:900;font-size:14px}
 .mode-row button small{display:block;margin-top:3px;font-size:10.5px;color:var(--sub);font-weight:700}
 .mode-row button.sel{border-color:var(--violet);background:rgba(157,123,255,.25)}
-.hm-links{display:flex;gap:18px;position:relative}
-.hm-links button{border:0;background:none;color:var(--sub);font-weight:800;font-size:13px;cursor:pointer;padding:6px}
 @media (max-height:700px){.score-num{font-size:42px}.hm-logo h1{font-size:40px}.nav-btn{height:42px}}
 </style>
 </head>
@@ -159,7 +157,6 @@ canvas#gameCanvas{display:block;width:100%;height:100%;touch-action:none}
     <button data-mode="daily">Daily<small>Same puzzle</small></button>
     <button data-mode="rush">Rush<small>90 seconds</small></button>
   </div>
-  <div class="hm-links"><button id="hmShop">Shop</button><button id="hmQuests">Quests</button><button id="hmRanks">Ranks</button></div>
 </div>
 <div id="app">
     <div class="top-bar">
@@ -379,7 +376,7 @@ canvas#gameCanvas{display:block;width:100%;height:100%;touch-action:none}
     // ==================== CATALOG ====================
     const BLOCK_SKINS = {
       classic: {
-        name: "Velvet Classic", desc: "Your signature jewel palette", price: 0,
+        name: "Velvet Slate", desc: "Architectural jewel bevels", price: 0,
         palette: {
           blue:   { base: "#6579F2", light: "#C4D0FF", dark: "#3444A9" },
           cyan:   { base: "#45C9D2", light: "#B8FFF0", dark: "#207F9A" },
@@ -390,47 +387,77 @@ canvas#gameCanvas{display:block;width:100%;height:100%;touch-action:none}
           purple: { base: "#A77BEA", light: "#E3CFFF", dark: "#64449F" }
         }
       },
-      neon: {
-        name: "Neon Glass", desc: "Bright electric synth tones", price: 250,
+      brutalist: {
+        name: "Monolith Brass", desc: "Raw gunmetal & brushed gold", price: 320,
         palette: {
-          blue:   { base: "#4F8BFF", light: "#BFE0FF", dark: "#1C3F99" },
-          cyan:   { base: "#00D7FF", light: "#B6F7FF", dark: "#007399" },
-          green:  { base: "#00E69B", light: "#B5FFE6", dark: "#008057" },
-          yellow: { base: "#FFE14D", light: "#FFF7B8", dark: "#A88400" },
-          orange: { base: "#FF7E47", light: "#FFD0B8", dark: "#A83B12" },
-          red:    { base: "#FF4E88", light: "#FFC2D6", dark: "#9E1446" },
-          purple: { base: "#C064FF", light: "#ECCBFF", dark: "#6A1CA8" }
+          blue:   { base: "#5C6B7D", light: "#9FB0C4", dark: "#2B333D" },
+          cyan:   { base: "#4E7C82", light: "#95C4C9", dark: "#233C40" },
+          green:  { base: "#5A7866", light: "#9EC2AC", dark: "#283B30" },
+          yellow: { base: "#C9A24D", light: "#F2D796", dark: "#634C1D" },
+          orange: { base: "#B8724B", light: "#E8B497", dark: "#59321D" },
+          red:    { base: "#A65A64", light: "#DC9EA6", dark: "#4F242A" },
+          purple: { base: "#76668A", light: "#B9A9CC", dark: "#382E45" }
         }
       },
-      clay: {
-        name: "Matte Clay", desc: "Warm calm pastel ceramics", price: 400,
+      tokyo: {
+        name: "Shibuya Glass", desc: "High-contrast optical panels", price: 480,
         palette: {
-          blue:   { base: "#7B8EC2", light: "#CFD8F0", dark: "#4A5982" },
-          cyan:   { base: "#74B8BD", light: "#CDE7E9", dark: "#44767B" },
-          green:  { base: "#7FB99A", light: "#CFEAD9", dark: "#4C7962" },
-          yellow: { base: "#E2C27A", light: "#F5E7C4", dark: "#9C7B3C" },
-          orange: { base: "#DA9377", light: "#F1CFC0", dark: "#94543D" },
-          red:    { base: "#CC8293", light: "#ECC9D1", dark: "#864656" },
-          purple: { base: "#A38AC2", light: "#DED2EC", dark: "#654F82" }
+          blue:   { base: "#2F6BFF", light: "#9EC0FF", dark: "#132D7A" },
+          cyan:   { base: "#00B8D9", light: "#9CF0FF", dark: "#00596B" },
+          green:  { base: "#00C48C", light: "#9EFFDF", dark: "#006145" },
+          yellow: { base: "#F5B700", light: "#FFE680", dark: "#7A5800" },
+          orange: { base: "#FF5A36", light: "#FFB8A8", dark: "#80210D" },
+          red:    { base: "#E6396A", light: "#FF9EB9", dark: "#73112D" },
+          purple: { base: "#8B5CF6", light: "#D4BFFF", dark: "#41228A" }
+        }
+      },
+      terracotta: {
+        name: "Kiln Terracotta", desc: "Fired clay & desert mineral", price: 550,
+        palette: {
+          blue:   { base: "#4A6FA5", light: "#9FB9DE", dark: "#213654" },
+          cyan:   { base: "#57969C", light: "#A8D5D9", dark: "#25494D" },
+          green:  { base: "#6B8E6E", light: "#B4CEB6", dark: "#324734" },
+          yellow: { base: "#D9A441", light: "#F7DC9E", dark: "#6E4F16" },
+          orange: { base: "#C96A4B", light: "#F2B29D", dark: "#662E1C" },
+          red:    { base: "#B5525C", light: "#E8A2A9", dark: "#592127" },
+          purple: { base: "#7D5E7A", light: "#C4A8C2", dark: "#3D2B3B" }
+        }
+      },
+      obsidian_gold: {
+        name: "Carbon & Amber", desc: "Stealth plates with amber edge", price: 700,
+        palette: {
+          blue:   { base: "#374151", light: "#9CA3AF", dark: "#111827" },
+          cyan:   { base: "#155E75", light: "#67E8F9", dark: "#082F49" },
+          green:  { base: "#166534", light: "#86EFAC", dark: "#052E16" },
+          yellow: { base: "#D97706", light: "#FDE68A", dark: "#451A03" },
+          orange: { base: "#C2410C", light: "#FDBA74", dark: "#431407" },
+          red:    { base: "#9F1239", light: "#FDA4AF", dark: "#4C0519" },
+          purple: { base: "#5B21B6", light: "#DDD6FE", dark: "#2E1065" }
         }
       }
     };
 
     const BOARD_SKINS = {
-      midnight: { name: "Midnight Slate", desc: "Default violet-indigo frame", price: 0, a: "#454071", b: "#29294f", c: "#1b2342", well: "#34345d" },
-      aurora:   { name: "Aurora Teal", desc: "Deep teal-emerald horizon", price: 300, a: "#2e5c6b", b: "#1d3d4f", c: "#142638", well: "#244354" },
-      obsidian: { name: "Obsidian Plum", desc: "Minimal dark plum contrast", price: 450, a: "#3a2d4c", b: "#241b33", c: "#161124", well: "#2d2340" }
+      midnight:  { name: "Midnight Slate", desc: "Default violet-indigo frame", price: 0, a: "#454071", b: "#29294f", c: "#1b2342", well: "#34345d" },
+      aurora:    { name: "Aurora Teal", desc: "Deep teal-emerald horizon", price: 300, a: "#2e5c6b", b: "#1d3d4f", c: "#142638", well: "#244354" },
+      obsidian:  { name: "Obsidian Plum", desc: "Minimal dark plum contrast", price: 450, a: "#3a2d4c", b: "#241b33", c: "#161124", well: "#2d2340" },
+      blueprint: { name: "Drafting Grid", desc: "Cobalt studio slate surface", price: 520, a: "#27446b", b: "#182c47", c: "#0f1b2e", well: "#1e3759" },
+      sandstone: { name: "Basalt Sand", desc: "Warm architectural stone", price: 640, a: "#544940", b: "#38302b", c: "#211c19", well: "#423933" }
     };
 
     const SOUND_PACKS = {
       bell:    { name: "Soft Chimes", desc: "Warm marimba & bell harmonics", price: 0 },
       kalimba: { name: "Wood Kalimba", desc: "Cozy thumb-piano resonance", price: 200 },
-      synth:   { name: "Air Synth", desc: "Crisp glassy arcade plucks", price: 350 }
+      synth:   { name: "Air Synth", desc: "Crisp glassy arcade plucks", price: 350 },
+      marimba: { name: "Studio Marimba", desc: "Dry wooden mallet transients", price: 480 },
+      tape:    { name: "Analog Tape", desc: "Detuned lo-fi chord plucks", price: 620 }
     };
 
     const BOOST_ITEMS = [
       { id: "undo", name: "Undo Charge", desc: "Rewind your last move (+1)", price: 60 },
-      { id: "hammer", name: "Hammer Charge", desc: "Smash any single block (+1)", price: 80 }
+      { id: "hammer", name: "Hammer Charge", desc: "Smash any single block (+1)", price: 80 },
+      { id: "bomb_3x3", name: "Core Detonator", desc: "Clear center 3x3 right now", price: 220 },
+      { id: "time_freeze", name: "Rush Extender", desc: "+25s bonus on current Rush run", price: 180 }
     ];
 
     // ==================== PERSISTENCE & PROFILE ====================
@@ -451,7 +478,7 @@ canvas#gameCanvas{display:block;width:100%;height:100%;touch-action:none}
       equippedBlock: "classic",
       equippedBoard: "midnight",
       equippedSound: "bell",
-      inv: { undo: 1, hammer: 1 },
+      inv: { undo: 1, hammer: 1, bomb_3x3: 0, time_freeze: 0 },
       questsDate: todayStr(),
       quests: [
         { id: "q_lines", title: "Clear 12 Lines", target: 12, progress: 0, reward: 80, claimed: false },
@@ -465,7 +492,7 @@ canvas#gameCanvas{display:block;width:100%;height:100%;touch-action:none}
         const raw = localStorage.getItem("bc_profile_v2");
         if (!raw) return defaultProfile();
         const p = { ...defaultProfile(), ...JSON.parse(raw) };
-        p.inv = { undo: 1, hammer: 1, ...(p.inv || {}) };
+        p.inv = { undo: 1, hammer: 1, bomb_3x3: 0, time_freeze: 0, ...(p.inv || {}) };
         if (p.questsDate !== todayStr()) {
           p.questsDate = todayStr();
           p.quests = defaultProfile().quests;
@@ -538,7 +565,9 @@ canvas#gameCanvas{display:block;width:100%;height:100%;touch-action:none}
           const AC = window.AudioContext || window.webkitAudioContext;
           if (!AC) return;
           this.ctx = new AC();
-          this.masterGain = this.ctx.createGain(); this.masterGain.gain.value = 0.9; this.masterGain.connect(this.ctx.destination); this.noiseBuf = this.ctx.createBuffer(1, 8000, this.ctx.sampleRate); { const d = this.noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+          this.masterGain = this.ctx.createGain(); this.masterGain.gain.value = 0.9; this.masterGain.connect(this.ctx.destination);
+          this.noiseBuf = this.ctx.createBuffer(1, 8000, this.ctx.sampleRate);
+          const d = this.noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
           this.sfxGain = this.ctx.createGain(); this.sfxGain.gain.value = this.sfxMuted ? 0.0001 : 0.9; this.sfxGain.connect(this.masterGain);
           this.musicGain = this.ctx.createGain(); this.musicGain.gain.value = this.musicMuted ? 0.0001 : 0.6; this.musicGain.connect(this.masterGain);
         }
@@ -565,11 +594,11 @@ canvas#gameCanvas{display:block;width:100%;height:100%;touch-action:none}
         const t = this.ctx.currentTime + delay;
         const osc = this.ctx.createOscillator();
         const g = this.ctx.createGain();
-        osc.type = pack === "kalimba" ? "triangle" : "sine";
-        osc.frequency.setValueAtTime(pack === "kalimba" ? freq * 0.92 : freq, t);
+        osc.type = (pack === "kalimba" || pack === "marimba") ? "triangle" : pack === "tape" ? "sawtooth" : "sine";
+        osc.frequency.setValueAtTime(pack === "kalimba" ? freq * 0.92 : pack === "tape" ? freq * 0.985 : freq, t);
         g.gain.setValueAtTime(0.0001, t);
-        g.gain.linearRampToValueAtTime(gainVal, t + (pack === "synth" ? 0.006 : 0.012));
-        g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+        g.gain.linearRampToValueAtTime(gainVal, t + (pack === "synth" || pack === "marimba" ? 0.005 : 0.012));
+        g.gain.exponentialRampToValueAtTime(0.0008, t + (pack === "marimba" ? dur * 0.65 : dur));
         osc.connect(g); g.connect(this.sfxGain); osc.start(t); osc.stop(t + dur + 0.02);
       }
       previewSound(id) { this.packOverride = id; [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => this.playBell(f, 0.3, 0.18, i * 0.09)); setTimeout(() => { this.packOverride = null; }, 900); }
@@ -1037,15 +1066,30 @@ canvas#gameCanvas{display:block;width:100%;height:100%;touch-action:none}
         if (tab === "blocks") prev = '<div class="pv-blocks">' + THEME_KEYS.slice(0, 4).concat(THEME_KEYS.slice(4)).map(k => { const p = item.palette[k]; return `<i style="background:linear-gradient(180deg,${p.light},${p.base} 50%);box-shadow:0 3px 0 ${p.dark}"></i>`; }).join("") + "</div>";
         else if (tab === "boards") prev = `<div class="pv-board" style="background:linear-gradient(135deg,${item.a},${item.b} 55%,${item.c})">${('<i style="background:' + item.well + '"></i>').repeat(16)}</div>`;
         else if (tab === "sounds") prev = '<div class="pv-sound"><b></b><b></b><b></b><b></b><b></b></div><button class="try">&#9654; Try</button>';
-        else prev = `<div class="pv-boost">${id === "undo" ? "&#8630;" : "&#128296;"}</div>`;
+        else prev = `<div class="pv-boost">${id === "undo" ? "&#8630;" : id === "hammer" ? "&#128296;" : id === "bomb_3x3" ? "3x3" : "+25s"}</div>`;
         const card = document.createElement("div"); card.className = "pcard" + (isEq ? " eq" : "");
-        card.innerHTML = `<div class="pv">${prev}</div><div class="pn">${item.name}</div><div class="pd">${item.desc}${isB ? " &bull; Owned " + profile.inv[id] : ""}</div>`;
+        card.innerHTML = `<div class="pv">${prev}</div><div class="pn">${item.name}</div><div class="pd">${item.desc}${isB ? " &bull; Owned " + (profile.inv[id] || 0) : ""}</div>`;
         const tryBtn = card.querySelector(".try"); if (tryBtn) tryBtn.onclick = () => sound.previewSound(id);
         const btn = document.createElement("button"); btn.className = "shop-action" + (isEq ? " equipped" : "");
         btn.innerHTML = isEq ? "Equipped" : isOwned ? "Equip" : `${STAR_SVG} ${item.price}`;
         if (!isOwned && profile.points < item.price) btn.disabled = true;
         btn.onclick = () => {
-          if (isB) { if (profile.points >= item.price) { profile.points -= item.price; profile.inv[id] += 1; sound.onCollect(); } }
+          if (isB) {
+            if (profile.points >= item.price) {
+              profile.points -= item.price;
+              if (id === "bomb_3x3") {
+                for (let r = 2; r <= 4; r++) for (let c = 2; c <= 4; c++) if (game.grid[r][c]) { spawnBurst(r, c, game.grid[r][c].color); game.grid[r][c] = null; }
+                const mid = cellCenter(3, 3); game.pulseWave = { x: mid.x, y: mid.y, radius: 14, alpha: 1 };
+                sound.onClear(2, 1); showCallout("CORE CLEARED", "#8df0cf");
+              } else if (id === "time_freeze") {
+                game.rushLeft += 25;
+                sound.onCollect(); showCallout("+25s RUSH", "#ffd27a");
+              } else {
+                profile.inv[id] = (profile.inv[id] || 0) + 1;
+                sound.onCollect();
+              }
+            }
+          }
           else if (isOwned) profile[eqKey] = id;
           else if (profile.points >= item.price) { profile.points -= item.price; owned.push(id); profile[eqKey] = id; sound.onCollect(); }
           saveProfile(); applyBoardSkin(); renderShop(); updateUI();
@@ -1079,8 +1123,11 @@ canvas#gameCanvas{display:block;width:100%;height:100%;touch-action:none}
       const list = document.getElementById("lbList");
       const meName = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && (tg.initDataUnsafe.user.first_name || tg.initDataUnsafe.user.username)) || "You";
       let rows = [
+        { name: "Chikamso", score: 3420 },
+        { name: "Emeka", score: 2890 },
         { name: meName, score: profile.best, me: true },
-        { name: "Tobi", score: 2480 }, { name: "Amara", score: 1960 }, { name: "Kemi", score: 1420 }, { name: "David", score: 980 }
+        { name: "Kemi", score: 1420 },
+        { name: "David", score: 980 }
       ];
       if (sb) {
         try {
@@ -1153,12 +1200,16 @@ canvas#gameCanvas{display:block;width:100%;height:100%;touch-action:none}
       stage.w = rect.width; stage.h = rect.height;
       canvas.width = Math.floor(stage.w * stage.dpr); canvas.height = Math.floor(stage.h * stage.dpr);
       ctx.setTransform(stage.dpr, 0, 0, stage.dpr, 0, 0);
-      stage.bSize = Math.floor(Math.min(stage.w - 8, stage.h * 0.69));
+      const trayReserve = Math.max(92, Math.min(126, stage.h * 0.21));
+      const pad = 6;
+      const availH = Math.max(180, stage.h - trayReserve - pad * 2 - 12);
+      const availW = Math.max(180, stage.w - 12 - pad * 2);
+      stage.bSize = Math.floor(Math.min(availW, availH));
       stage.bx = Math.floor((stage.w - stage.bSize) / 2);
-      stage.by = Math.floor((stage.h * 0.70 - stage.bSize) / 2);
+      stage.by = Math.floor(pad + Math.max(0, (availH - stage.bSize) / 2));
       stage.cSize = stage.bSize / CONFIG.GRID_SIZE;
-      stage.trayY = stage.by + stage.bSize + 10;
-      stage.trayH = Math.max(82, stage.h - stage.trayY - 6);
+      stage.trayY = stage.by + stage.bSize + pad + 10;
+      stage.trayH = Math.max(80, stage.h - stage.trayY - 6);
       const colW = stage.w / 3, cy = stage.trayY + stage.trayH * 0.5;
       stage.slots = [{ x: colW * 0.5, y: cy }, { x: colW * 1.5, y: cy }, { x: colW * 2.5, y: cy }];
     }
@@ -1195,13 +1246,20 @@ canvas#gameCanvas{display:block;width:100%;height:100%;touch-action:none}
       ctx.restore();
     }
     function drawTile(x, y, size, colorKey, alpha = 1, item = null) {
-      const th = currentPalette()[colorKey] || currentPalette().blue, g = Math.max(1.5, size * 0.05), tx = x + g, ty = y + g, ts = size - g * 2, r = Math.max(3, ts * 0.22);
+      const th = currentPalette()[colorKey] || currentPalette().blue;
+      const g = Math.max(1.2, size * 0.045), tx = x + g, ty = y + g, ts = size - g * 2;
+      const r = Math.max(1.5, ts * 0.065), bevel = Math.max(2.2, ts * 0.13);
       ctx.save(); ctx.globalAlpha = alpha;
-      roundedBox(tx, ty + ts * 0.07, ts, ts * 0.93, r); ctx.fillStyle = th.dark; ctx.fill();
-      roundedBox(tx, ty, ts, ts * 0.93, r);
-      const gr = ctx.createLinearGradient(0, ty, 0, ty + ts); gr.addColorStop(0, th.light); gr.addColorStop(0.4, th.base); gr.addColorStop(1, th.base);
-      ctx.fillStyle = gr; ctx.fill();
-      roundedBox(tx + ts * 0.13, ty + ts * 0.1, ts * 0.74, ts * 0.26, ts * 0.12); ctx.fillStyle = "rgba(255,255,255,.3)"; ctx.fill();
+      roundedBox(tx, ty, ts, ts, r); ctx.fillStyle = th.dark; ctx.fill();
+      const face = ctx.createLinearGradient(tx, ty, tx + ts, ty + ts);
+      face.addColorStop(0, th.light); face.addColorStop(0.35, th.base); face.addColorStop(1, th.dark);
+      roundedBox(tx + 1, ty + 1, ts - 2, ts - 2, Math.max(1, r - 0.5)); ctx.fillStyle = face; ctx.fill();
+      roundedBox(tx + bevel, ty + bevel, Math.max(2, ts - bevel * 2), Math.max(2, ts - bevel * 2), Math.max(1, r * 0.6));
+      ctx.fillStyle = th.base; ctx.fill();
+      ctx.beginPath(); ctx.moveTo(tx + bevel, ty + bevel + 0.5); ctx.lineTo(tx + ts - bevel, ty + bevel + 0.5);
+      ctx.strokeStyle = "rgba(255,255,255,.36)"; ctx.lineWidth = Math.max(1, size * 0.03); ctx.stroke();
+      ctx.strokeStyle = "rgba(255,255,255,.16)"; ctx.lineWidth = 0.8;
+      roundedBox(tx + 0.5, ty + 0.5, ts - 1, ts - 1, r); ctx.stroke();
       if (item) drawCollectible(tx + ts / 2, ty + ts / 2, ts * 0.62, item, alpha);
       ctx.restore();
     }
@@ -1212,15 +1270,15 @@ canvas#gameCanvas{display:block;width:100%;height:100%;touch-action:none}
 
       const bs = BOARD_SKINS[profile.equippedBoard] || BOARD_SKINS.midnight;
       const pad = 6;
-      roundedBox(stage.bx-pad, stage.by-pad, stage.bSize+pad*2, stage.bSize+pad*2, 22);
+      roundedBox(stage.bx-pad, stage.by-pad, stage.bSize+pad*2, stage.bSize+pad*2, 16);
       const sg = ctx.createLinearGradient(stage.bx, stage.by, stage.bx+stage.bSize, stage.by+stage.bSize);
       sg.addColorStop(0, bs.a); sg.addColorStop(0.52, bs.b); sg.addColorStop(1, bs.c);
-      ctx.save(); ctx.shadowColor = "rgba(140,110,255,.55)"; ctx.shadowBlur = 32; ctx.fillStyle = sg; ctx.fill(); ctx.restore();
+      ctx.save(); ctx.shadowColor = "rgba(140,110,255,.45)"; ctx.shadowBlur = 24; ctx.fillStyle = sg; ctx.fill(); ctx.restore();
       ctx.strokeStyle = "rgba(207,190,255,.38)"; ctx.lineWidth = 1.6; ctx.stroke();
 
       for (let r=0; r<CONFIG.GRID_SIZE; r++) for (let c=0; c<CONFIG.GRID_SIZE; c++) {
-        roundedBox(stage.bx+c*stage.cSize+1.5, stage.by+r*stage.cSize+1.5, stage.cSize-3, stage.cSize-3, 7);
-        ctx.fillStyle = bs.well; ctx.globalAlpha = (r + c) % 2 ? 1 : 0.8; ctx.fill(); ctx.globalAlpha = 1;
+        roundedBox(stage.bx+c*stage.cSize+1.5, stage.by+r*stage.cSize+1.5, stage.cSize-3, stage.cSize-3, 2);
+        ctx.fillStyle = bs.well; ctx.globalAlpha = (r + c) % 2 ? 1 : 0.82; ctx.fill(); ctx.globalAlpha = 1;
       }
 
       if (game.hoverCell) {
@@ -1233,7 +1291,7 @@ canvas#gameCanvas{display:block;width:100%;height:100%;touch-action:none}
         if (hp && !hp.used) {
           ctx.save(); ctx.strokeStyle = "#8df0cf"; ctx.lineWidth = 2.5;
           hp.cells.forEach(([dr, dc]) => {
-            roundedBox(stage.bx+(game.hint.c+dc)*stage.cSize+2, stage.by+(game.hint.r+dr)*stage.cSize+2, stage.cSize-4, stage.cSize-4, 4);
+            roundedBox(stage.bx+(game.hint.c+dc)*stage.cSize+2, stage.by+(game.hint.r+dr)*stage.cSize+2, stage.cSize-4, stage.cSize-4, 2);
             ctx.stroke();
           });
           ctx.restore();
@@ -1270,7 +1328,7 @@ canvas#gameCanvas{display:block;width:100%;height:100%;touch-action:none}
         ctx.restore();
       }
 
-      roundedBox(6, stage.trayY - 4, stage.w - 12, stage.trayH + 2, 22); ctx.fillStyle = "rgba(0,0,0,.28)"; ctx.fill(); ctx.strokeStyle = "rgba(190,175,255,.16)"; ctx.lineWidth = 1; ctx.stroke();
+      roundedBox(6, stage.trayY - 4, stage.w - 12, stage.trayH + 2, 18); ctx.fillStyle = "rgba(0,0,0,.28)"; ctx.fill(); ctx.strokeStyle = "rgba(190,175,255,.16)"; ctx.lineWidth = 1; ctx.stroke();
       const miniPx = Math.min(stage.cSize*0.6, 26);
       game.tray.forEach((p, idx) => {
         if (!p || p.used || idx === game.dragIndex) return;
@@ -1402,9 +1460,6 @@ canvas#gameCanvas{display:block;width:100%;height:100%;touch-action:none}
     }
     document.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => { homeMode = b.dataset.mode; document.querySelectorAll("[data-mode]").forEach(x => x.classList.toggle("sel", x === b)); sound.init(); sound.onPickup(); });
     document.getElementById("playBtn").onclick = () => { sound.init(); startFreshGame(homeMode); homeEl.classList.add("hide"); sound.onNewBest(); };
-    document.getElementById("hmShop").onclick = () => document.getElementById("navShopBtn").click();
-    document.getElementById("hmQuests").onclick = () => document.getElementById("navQuestsBtn").click();
-    document.getElementById("hmRanks").onclick = () => document.getElementById("navBoardBtn").click();
     document.getElementById("menuHomeBtn").onclick = showHome;
     document.querySelectorAll(".modal-backdrop").forEach(m => m.addEventListener("pointerdown", e => { if (e.target === m && m.id !== "adSimModal" && m.id !== "gameOverModal") m.classList.remove("open"); }));
     document.getElementById("newMatchActionBtn").addEventListener("click", () => { document.getElementById("gameOverModal").classList.remove("open"); });
