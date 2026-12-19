@@ -143,7 +143,7 @@ canvas#gameCanvas{display:block;width:100%;height:100%;touch-action:none}
 .mode-row button{padding:10px 4px;border-radius:14px;border:2px solid var(--line);background:rgba(0,0,0,.3);color:#fff;cursor:pointer;font-weight:900;font-size:14px}
 .mode-row button small{display:block;margin-top:3px;font-size:10.5px;color:var(--sub);font-weight:700}
 .mode-row button.sel{border-color:var(--violet);background:rgba(157,123,255,.25)}
-canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:fixed;bottom:84px;left:50%;transform:translateX(-50%) translateY(14px);padding:8px 16px;border-radius:99px;background:rgba(18,14,48,.92);border:1px solid rgba(190,175,255,.35);color:#fff;font-size:12px;font-weight:800;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:80}.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}.ad-note{font-size:10px;color:var(--sub);margin-top:4px;font-weight:700}@media (max-height:700px){.score-num{font-size:42px}.hm-logo h1{font-size:40px}.nav-btn{height:42px}}
+canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:fixed;bottom:84px;left:50%;transform:translateX(-50%) translateY(14px);padding:8px 16px;border-radius:99px;background:rgba(18,14,48,.94);border:1px solid rgba(190,175,255,.35);color:#fff;font-size:12px;font-weight:800;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:80;white-space:nowrap}.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}.ad-note{font-size:10px;color:var(--sub);margin-top:4px;font-weight:700}.badge-row{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0 12px}.badge-pill{padding:4px 10px;border-radius:99px;font-size:11px;font-weight:800;background:rgba(255,255,255,.07);border:1px solid var(--line);color:var(--sub)}.badge-pill.on{background:rgba(109,245,200,.14);border-color:var(--mint);color:var(--mint)}.chest-btn{width:100%;margin-bottom:10px;padding:11px 14px;border-radius:14px;border:1px solid rgba(255,207,90,.45);background:linear-gradient(135deg,rgba(255,207,90,.18),rgba(157,123,255,.16));color:var(--gold);font-size:13px;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}.chest-btn:disabled{opacity:.45}.event-pill{font-size:10px;font-weight:800;color:var(--mint);background:rgba(109,245,200,.1);border:1px solid rgba(109,245,200,.28);border-radius:99px;padding:2px 8px;margin-top:4px}body.reduce-motion *{animation:none!important;transition:none!important}@media (max-height:700px){.score-num{font-size:42px}.hm-logo h1{font-size:40px}.nav-btn{height:42px}}
 </style>
 </head>
 <body>
@@ -186,6 +186,7 @@ canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:
       <button class="mode-pill" id="modeBtn">ZEN</button>
       <div class="score-num" id="scoreTxt">0</div>
       <div class="rush-timer" id="rushTimerTxt">90s</div>
+      <div class="event-pill" id="eventPill"></div>
       <div class="targets-bar">
         <div class="target-chip" id="starChip" style="display:none;"><span class="target-icon star"></span><span id="starRemTxt">0</span></div>
         <div class="target-chip" id="gemChip" style="display:none;"><span class="target-icon gem"></span><span id="gemRemTxt">0</span></div>
@@ -250,7 +251,7 @@ canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:
           <span>Clear Center 3x3</span>
           <span class="ad-chip" id="reviveQuotaBadge" style="color:#191936;">AD &bull; 2/2</span>
         </button>
-        <button class="btn-glass" id="shareActionBtn">Challenge a Friend (Short Link)</button><button class="btn-glass" id="copyScoreBtn">Copy Score</button><div class="ad-note">Optional Swap &amp; Revive ads reset every new game.</div>
+        <button class="btn-glass" id="shareActionBtn">Challenge a Friend (Short Link)</button><button class="btn-glass" id="saveCardBtn">Save Score Card Image</button><button class="btn-glass" id="copyScoreBtn">Copy Score</button><div class="ad-note">Optional Swap &amp; Revive ads reset every new game.</div>
         <button class="btn-glass" id="newMatchActionBtn">Start New Game</button>
       </div>
     </div>
@@ -260,7 +261,7 @@ canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:
   <div class="modal-backdrop" id="shopModal">
     <div class="modal-panel">
       <h2>Craft Shop</h2>
-      <div class="bal" id="shopBal">0</div>
+      <div class="bal" id="shopBal">0</div><button class="chest-btn" id="openChestBtn">Open Lucky Chest &bull; 300 pts (Charges or Bonus)</button>
       <div class="tab-row">
         <button class="tab-btn active" data-shop-tab="blocks">Blocks</button>
         <button class="tab-btn" data-shop-tab="boards">Boards</button>
@@ -295,6 +296,12 @@ canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:
         <button class="tab-btn active" data-lb-tab="weekly">Weekly</button>
         <button class="tab-btn" data-lb-tab="all">All-Time</button>
       </div>
+      <div class="tab-row" style="margin-top:-6px">
+        <button class="tab-btn active" data-lb-mode="all">All</button>
+        <button class="tab-btn" data-lb-mode="zen">Zen</button>
+        <button class="tab-btn" data-lb-mode="daily">Daily</button>
+        <button class="tab-btn" data-lb-mode="rush">Rush</button>
+      </div>
       <div class="item-list" id="lbList"></div>
       <button class="btn-glass" data-close-modal="boardModal">Close</button>
     </div>
@@ -313,7 +320,7 @@ canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:
       <div class="action-stack" style="margin-bottom:10px;">
         <button class="btn-glass" id="pickZenBtn">Zen Mode (No Timer)</button>
         <button class="btn-glass" id="pickDailyBtn">Daily Challenge (Same Seed)</button>
-        <button class="btn-glass" id="pickRushBtn">Combo Rush (90s)</button>
+        <button class="btn-glass" id="pickRushBtn">Combo Rush (90s)</button><button class="btn-glass" id="pickCampaignBtn">Campaign Chapters (5 Stages)</button><div class="badge-row" id="badgesRow"></div>
       </div>
       <button class="btn-glass" data-close-modal="statsModal">Close</button>
     </div>
@@ -328,7 +335,7 @@ canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:
         <button class="btn-glass" id="menuMusicToggle">Music: ON</button>
         <button class="btn-glass" id="menuSfxToggle">Sound Effects: ON</button>
         <button class="btn-glass" id="menuVibroToggle">Vibration: ON</button>
-        <button class="btn-primary-green" id="menuRestartBtn">Restart Match</button>
+        <button class="btn-glass" id="menuCbToggle">Colorblind Patterns: OFF</button><button class="btn-glass" id="menuRmToggle">Reduced Motion: OFF</button><button class="btn-primary-green" id="menuRestartBtn">Restart Match</button>
         <button class="btn-glass" id="menuHomeBtn">Main menu</button>
         <button class="btn-glass" data-close-modal="menuModal">Resume</button>
       </div>
@@ -377,7 +384,7 @@ canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:
     // ==================== CATALOG ====================
     const BLOCK_SKINS = {
       classic: {
-        name: "Velvet Slate", desc: "Architectural jewel bevels", price: 0,
+        name: "Velvet Slate", desc: "Architectural jewel bevels", price: 0, style: "bevel",
         palette: {
           blue:   { base: "#6579F2", light: "#C4D0FF", dark: "#3444A9" },
           cyan:   { base: "#45C9D2", light: "#B8FFF0", dark: "#207F9A" },
@@ -389,7 +396,7 @@ canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:
         }
       },
       brutalist: {
-        name: "Monolith Brass", desc: "Raw gunmetal & brushed gold", price: 950,
+        name: "Monolith Brass", desc: "Raw gunmetal & brushed gold", price: 950, style: "bevel",
         palette: {
           blue:   { base: "#5C6B7D", light: "#9FB0C4", dark: "#2B333D" },
           cyan:   { base: "#4E7C82", light: "#95C4C9", dark: "#233C40" },
@@ -400,100 +407,76 @@ canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:
           purple: { base: "#76668A", light: "#B9A9CC", dark: "#382E45" }
         }
       },
-      tokyo: {
-        name: "Shibuya Glass", desc: "High-contrast optical panels", price: 1400,
+      origami: {
+        name: "Origami Fold", desc: "Matte paper with crisp diagonal crease", price: 1550, style: "origami",
         palette: {
-          blue:   { base: "#2F6BFF", light: "#9EC0FF", dark: "#132D7A" },
-          cyan:   { base: "#00B8D9", light: "#9CF0FF", dark: "#00596B" },
-          green:  { base: "#00C48C", light: "#9EFFDF", dark: "#006145" },
-          yellow: { base: "#F5B700", light: "#FFE680", dark: "#7A5800" },
-          orange: { base: "#FF5A36", light: "#FFB8A8", dark: "#80210D" },
-          red:    { base: "#E6396A", light: "#FF9EB9", dark: "#73112D" },
-          purple: { base: "#8B5CF6", light: "#D4BFFF", dark: "#41228A" }
+          blue:   { base: "#5D87B8", light: "#E3EEF9", dark: "#334E70" },
+          cyan:   { base: "#4FA39B", light: "#E0F5F2", dark: "#2A5C57" },
+          green:  { base: "#79A86A", light: "#EBF5E6", dark: "#426138" },
+          yellow: { base: "#E3C35F", light: "#FCF6DF", dark: "#8C7326" },
+          orange: { base: "#DB8260", light: "#FBE8DF", dark: "#82422B" },
+          red:    { base: "#CC6A7B", light: "#F9E3E7", dark: "#783541" },
+          purple: { base: "#8D75B5", light: "#EFE9F7", dark: "#4E3D6B" }
         }
       },
-      terracotta: {
-        name: "Kiln Terracotta", desc: "Fired clay & desert mineral", price: 1650,
+      circuit: {
+        name: "Circuit Matrix", desc: "Dark PCB tiles with glowing trace pins", price: 2200, style: "circuit",
         palette: {
-          blue:   { base: "#4A6FA5", light: "#9FB9DE", dark: "#213654" },
-          cyan:   { base: "#57969C", light: "#A8D5D9", dark: "#25494D" },
-          green:  { base: "#6B8E6E", light: "#B4CEB6", dark: "#324734" },
-          yellow: { base: "#D9A441", light: "#F7DC9E", dark: "#6E4F16" },
-          orange: { base: "#C96A4B", light: "#F2B29D", dark: "#662E1C" },
-          red:    { base: "#B5525C", light: "#E8A2A9", dark: "#592127" },
-          purple: { base: "#7D5E7A", light: "#C4A8C2", dark: "#3D2B3B" }
+          blue:   { base: "#1E293B", light: "#38BDF8", dark: "#0B1120" },
+          cyan:   { base: "#0F2F33", light: "#2DD4BF", dark: "#071A1D" },
+          green:  { base: "#142F1E", light: "#4ADE80", dark: "#09180F" },
+          yellow: { base: "#30280F", light: "#FACC15", dark: "#171306" },
+          orange: { base: "#331E14", light: "#FB923C", dark: "#1A0D07" },
+          red:    { base: "#331520", light: "#FB7185", dark: "#1A080E" },
+          purple: { base: "#261838", light: "#C084FC", dark: "#120A1C" }
         }
       },
-      obsidian_gold: {
-        name: "Carbon & Amber", desc: "Stealth plates with amber edge", price: 2100,
+      porcelain: {
+        name: "Porcelain Ink", desc: "Ivory ceramic glazed with ink frame", price: 2750, style: "frame",
         palette: {
-          blue:   { base: "#374151", light: "#9CA3AF", dark: "#111827" },
-          cyan:   { base: "#155E75", light: "#67E8F9", dark: "#082F49" },
-          green:  { base: "#166534", light: "#86EFAC", dark: "#052E16" },
-          yellow: { base: "#D97706", light: "#FDE68A", dark: "#451A03" },
-          orange: { base: "#C2410C", light: "#FDBA74", dark: "#431407" },
-          red:    { base: "#9F1239", light: "#FDA4AF", dark: "#4C0519" },
-          purple: { base: "#5B21B6", light: "#DDD6FE", dark: "#2E1065" }
+          blue:   { base: "#F1F5F9", light: "#FFFFFF", dark: "#1E40AF" },
+          cyan:   { base: "#ECFEFF", light: "#FFFFFF", dark: "#0E7490" },
+          green:  { base: "#F0FDF4", light: "#FFFFFF", dark: "#15803D" },
+          yellow: { base: "#FEFCE8", light: "#FFFFFF", dark: "#A16207" },
+          orange: { base: "#FFF7ED", light: "#FFFFFF", dark: "#C2410C" },
+          red:    { base: "#FFF1F2", light: "#FFFFFF", dark: "#BE123C" },
+          purple: { base: "#FAF5FF", light: "#FFFFFF", dark: "#7E22CE" }
         }
       },
-      biolum: {
-        name: "Abyssal Biolum", desc: "Deep-sea jellyfish glow", price: 2450,
+      pixel: {
+        name: "Arcade 8-Bit", desc: "Hard-edged retro console cartridges", price: 3200, style: "pixel",
         palette: {
-          blue:   { base: "#1D78C1", light: "#8DE4FF", dark: "#0A2A52" },
-          cyan:   { base: "#00D4C8", light: "#B8FFF9", dark: "#00595A" },
-          green:  { base: "#2AE59A", light: "#C7FFE8", dark: "#0C5E44" },
-          yellow: { base: "#B8E85A", light: "#EEFFB8", dark: "#4B6615" },
-          orange: { base: "#FF7B89", light: "#FFD1D8", dark: "#7A1E33" },
-          red:    { base: "#E64A8D", light: "#FFC2DC", dark: "#6B113B" },
-          purple: { base: "#7B61FF", light: "#D8CEFF", dark: "#2E1C8A" }
+          blue:   { base: "#3B5DC9", light: "#73EFF7", dark: "#1B2E66" },
+          cyan:   { base: "#41A6F6", light: "#A7F070", dark: "#1B4C73" },
+          green:  { base: "#38B764", light: "#D3FF7A", dark: "#18592F" },
+          yellow: { base: "#FFCD75", light: "#FFF7C2", dark: "#B13E53" },
+          orange: { base: "#EF7D57", light: "#FFD2B8", dark: "#7A2F1C" },
+          red:    { base: "#B13E53", light: "#FF9EB5", dark: "#521623" },
+          purple: { base: "#5D275D", light: "#C98CFF", dark: "#290F29" }
         }
       },
-      solar_opal: {
-        name: "Solar Opal", desc: "Iridescent museum gemstone", price: 2900,
+      cathedral: {
+        name: "Stained Glass", desc: "Lead-framed gothic jewel panes", price: 3900, style: "diamond",
         palette: {
-          blue:   { base: "#6FA8FF", light: "#E0EEFF", dark: "#3457A6" },
-          cyan:   { base: "#5CE6E6", light: "#E0FFFF", dark: "#257885" },
-          green:  { base: "#7CE8B5", light: "#E6FFF2", dark: "#2B7A58" },
-          yellow: { base: "#FFE082", light: "#FFF8DC", dark: "#A67C21" },
-          orange: { base: "#FFB085", light: "#FFECE0", dark: "#A65332" },
-          red:    { base: "#FF9EB5", light: "#FFE6ED", dark: "#A33E5B" },
-          purple: { base: "#C7A6FF", light: "#F2EBFF", dark: "#6341A6" }
+          blue:   { base: "#1D4ED8", light: "#93C5FD", dark: "#0A0E17" },
+          cyan:   { base: "#0E7490", light: "#67E8F9", dark: "#0A0E17" },
+          green:  { base: "#047857", light: "#6EE7B7", dark: "#0A0E17" },
+          yellow: { base: "#B45309", light: "#FCD34D", dark: "#0A0E17" },
+          orange: { base: "#C2410C", light: "#FDBA74", dark: "#0A0E17" },
+          red:    { base: "#9F1239", light: "#FDA4AF", dark: "#0A0E17" },
+          purple: { base: "#6D28D9", light: "#C4B5FD", dark: "#0A0E17" }
         }
       },
-      matcha_ceram: {
-        name: "Kyoto Matcha", desc: "Glazed tea-house ceramic", price: 3250,
+      magma: {
+        name: "Basalt Magma", desc: "Charred volcanic rock & molten core", price: 4600, style: "core",
         palette: {
-          blue:   { base: "#4F6D7A", light: "#A9C2CC", dark: "#23333B" },
-          cyan:   { base: "#5D8B86", light: "#B2D6D2", dark: "#27403D" },
-          green:  { base: "#6F9E5A", light: "#C5E3B3", dark: "#314F24" },
-          yellow: { base: "#D6C56B", light: "#F7F0BE", dark: "#6E6225" },
-          orange: { base: "#C9855B", light: "#F2CBB2", dark: "#63381F" },
-          red:    { base: "#B56161", light: "#E8B5B5", dark: "#572424" },
-          purple: { base: "#7E6B8F", light: "#CBBCD9", dark: "#3B2E47" }
-        }
-      },
-      synth_chrome: {
-        name: "Liquid Chrome", desc: "Anodized titanium sheen", price: 3900,
-        palette: {
-          blue:   { base: "#4F6BFF", light: "#DCE3FF", dark: "#1C2985" },
-          cyan:   { base: "#1AC8ED", light: "#D6F7FF", dark: "#095770" },
-          green:  { base: "#1CE0A5", light: "#D4FFF2", dark: "#085E45" },
-          yellow: { base: "#FFC93C", light: "#FFF1C7", dark: "#8C5F00" },
-          orange: { base: "#FF6B4A", light: "#FFD9D1", dark: "#852312" },
-          red:    { base: "#F0387A", light: "#FFD1E1", dark: "#750E36" },
-          purple: { base: "#9B5DE5", light: "#E9D9FF", dark: "#461E7A" }
-        }
-      },
-      relic_ivory: {
-        name: "Relic Ivory", desc: "Carved bone & aged bronze", price: 4500,
-        palette: {
-          blue:   { base: "#6E7F91", light: "#E6EBF0", dark: "#323D4A" },
-          cyan:   { base: "#6B8F8E", light: "#E4F0F0", dark: "#314746" },
-          green:  { base: "#7A9478", light: "#E6EFE5", dark: "#394A38" },
-          yellow: { base: "#CBB07A", light: "#F7EFE0", dark: "#695530" },
-          orange: { base: "#B88463", light: "#F2E2D8", dark: "#5C3925" },
-          red:    { base: "#A66E72", light: "#F0DFE0", dark: "#522C2F" },
-          purple: { base: "#86768E", light: "#ECE6F0", dark: "#3D3242" }
+          blue:   { base: "#1F242D", light: "#60A5FA", dark: "#090B0E" },
+          cyan:   { base: "#1B2629", light: "#22D3EE", dark: "#090C0D" },
+          green:  { base: "#1B261E", light: "#4ADE80", dark: "#080C09" },
+          yellow: { base: "#2B2214", light: "#FBBF24", dark: "#120D06" },
+          orange: { base: "#2E1C14", light: "#F97316", dark: "#140A06" },
+          red:    { base: "#2E1418", light: "#EF4444", dark: "#140608" },
+          purple: { base: "#25182E", light: "#A855F7", dark: "#0E0714" }
         }
       }
     };
@@ -504,11 +487,10 @@ canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:
       obsidian:  { name: "Obsidian Plum", desc: "Minimal dark plum contrast", price: 1350, a: "#3a2d4c", b: "#241b33", c: "#161124", well: "#2d2340" },
       blueprint: { name: "Drafting Grid", desc: "Cobalt studio slate surface", price: 1650, a: "#27446b", b: "#182c47", c: "#0f1b2e", well: "#1e3759" },
       sandstone: { name: "Basalt Sand", desc: "Warm architectural stone", price: 1950, a: "#544940", b: "#38302b", c: "#211c19", well: "#423933" },
-      abyss:     { name: "Mariana Trench", desc: "Midnight ink & biolum cyan", price: 2400, a: "#10344A", b: "#091E2E", c: "#05111C", well: "#0D293B" },
-      sakura:    { name: "Dusk Pavilion", desc: "Soft plum & rose-gold rim", price: 2750, a: "#573752", b: "#382136", c: "#211321", well: "#452B42" },
-      jade_hall: { name: "Imperial Jade", desc: "Carved nephrite board tray", price: 3200, a: "#295248", b: "#1A3630", c: "#10211D", well: "#20423A" },
-      eclipse:   { name: "Solar Eclipse", desc: "Charcoal rim, warm corona", price: 3800, a: "#4A3A32", b: "#241F21", c: "#121014", well: "#2E2729" },
-      alabaster: { name: "Gallery Alabaster", desc: "Sculpted soft-dark marble", price: 4400, a: "#4F5466", b: "#343847", c: "#212430", well: "#3E4354" }
+      pcb:       { name: "Motherboard PCB", desc: "Matte soldering emerald deck", price: 2500, a: "#114B3C", b: "#0B3027", c: "#061C17", well: "#0D3B30" },
+      espresso:  { name: "Walnut Espresso", desc: "Warm carved dark wood tray", price: 3000, a: "#5E3A24", b: "#3B2214", c: "#24140B", well: "#4A2C1B" },
+      glacier:   { name: "Cryo Glacier", desc: "Frosted steel-blue ice bay", price: 3600, a: "#3F6A8A", b: "#234057", c: "#122433", well: "#2D4F6B" },
+      crimson:   { name: "Velvet Theater", desc: "Deep burgundy stage frame", price: 4200, a: "#5E2334", b: "#3A1420", c: "#210B12", well: "#471A27" }
     };
 
     const SOUND_PACKS = {
@@ -777,7 +759,7 @@ canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:
       score: 0, announcedBest: false, combo: 0, gameOver: false,
       starGoal: 5, gemGoal: 5, starsGot: 0, gemsGot: 0,
       revivesUsed: 0, swapsUsed: 0, lastSwapAt: 0,
-      dragIndex: -1, ptrX: 0, ptrY: 0, hoverCell: null, invalidCell: null, hammerCell: null, previewLines: { rows: [], cols: [] },
+      dragIndex: -1, ptrX: 0, ptrY: 0, hoverCell: null, invalidCell: null, hammerCell: null, campaignStage: 0, passedRivals: new Set(), previewLines: { rows: [], cols: [] },
       particles: [], tilePops: [], beams: [], flyers: [], popups: [], shakeTime: 0, shakeMag: 0, pulseWave: null, clearWaves: []
     };
 
@@ -812,8 +794,11 @@ canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:
         }
         return buildPiece(SHAPES[0], "blue");
       };
+      let filled = 0;
+      for (let r = 0; r < CONFIG.GRID_SIZE; r++) for (let c = 0; c < CONFIG.GRID_SIZE; c++) if (game.grid[r][c]) filled++;
+      const smartBias = game.mode !== "daily" && filled >= 38;
       const next = [roll(), roll(), roll()];
-      if (ensurePlayable && !next.some(p => hasAnyMove(p))) {
+      if ((ensurePlayable || smartBias) && !next.some(p => hasAnyMove(p))) {
         const valid = SHAPES.map(s => buildPiece(s, THEME_KEYS[Math.floor(rngFn() * THEME_KEYS.length)])).filter(p => hasAnyMove(p));
         if (valid.length) next[1] = valid[Math.floor(rngFn() * valid.length)];
       }
@@ -968,7 +953,7 @@ canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:
       game.score = 0; game.announcedBest = false; game.combo = 0; game.gameOver = false;
       game.starGoal = 5; game.gemGoal = 5; game.starsGot = 0; game.gemsGot = 0;
       game.revivesUsed = 0; game.swapsUsed = 0; game.lastSwapAt = 0;
-      game.dragIndex = -1; game.hoverCell = null; game.invalidCell = null; game.previewLines = { rows: [], cols: [] };
+      game.dragIndex = -1; game.hoverCell = null; game.previewLines = { rows: [], cols: [] };
       game.particles = []; game.tilePops = []; game.beams = []; game.flyers = []; game.popups = []; game.pulseWave = null; game.clearWaves = [];
 
       [[2,2,"blue","star"],[2,5,"purple","gem"],[5,2,"green","star"],[5,5,"orange","gem"]].forEach(([r,c,col,item]) => {
@@ -1180,11 +1165,13 @@ canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:
         btn.className = "shop-action" + (done && !q.claimed ? " claim" : q.claimed ? " equipped" : "");
         btn.textContent = q.claimed ? "DONE" : done ? "CLAIM" : `${q.progress}/${q.target}`;
         btn.disabled = !done || q.claimed;
-        btn.onclick = () => { if (done && !q.claimed) { q.claimed = true; profile.points += q.reward; addXP(40); saveProfile(); sound.onNewBest(); renderQuests(); updateUI(); } };
+        btn.onclick = () => { if (done && !q.claimed) { q.claimed = true; profile.points += q.reward; profile.inv[q.id === "q_lines" ? "hammer" : "undo"] += 1; addXP(40); showToast("Reward +1 charge!"); saveProfile(); sound.onNewBest(); renderQuests(); updateUI(); } };
         card.appendChild(btn); list.appendChild(card);
       });
     }
 
+    let lbTab = 'weekly', lbMode = 'all';
+    document.querySelectorAll('[data-lb-mode]').forEach(b => b.onclick = () => { document.querySelectorAll('[data-lb-mode]').forEach(x => x.classList.remove('active')); b.classList.add('active'); lbMode = b.dataset.lbMode; renderLeaderboard(); });
     async function renderLeaderboard() {
       const list = document.getElementById("lbList");
       const meName = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && (tg.initDataUnsafe.user.first_name || tg.initDataUnsafe.user.username)) || "You";
@@ -1228,7 +1215,7 @@ canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:
       document.getElementById("stGames").textContent = profile.totalGames;
       document.getElementById("stLines").textContent = profile.totalLines;
       document.getElementById("stCombo").textContent = profile.maxCombo;
-      document.getElementById("statsModal").classList.add("open");
+      renderBadges(); document.getElementById("statsModal").classList.add("open");
     };
     document.getElementById("navShopBtn").onclick = () => { renderShop(); document.getElementById("shopModal").classList.add("open"); };
     document.getElementById("navQuestsBtn").onclick = () => { renderQuests(); document.getElementById("questsModal").classList.add("open"); };
@@ -1246,33 +1233,91 @@ canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:
     });
     document.querySelectorAll("[data-lb-tab]").forEach(b => b.onclick = () => {
       document.querySelectorAll("[data-lb-tab]").forEach(x => x.classList.remove("active"));
-      b.classList.add("active"); renderLeaderboard();
+      b.classList.add("active"); lbTab = b.dataset.lbTab; renderLeaderboard();
     });
 
     function showToast(msg) {
       const el = document.getElementById("toastTxt");
       if (!el) return;
       el.textContent = msg; el.classList.add("show");
-      clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("show"), 1800);
+      clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("show"), 1900);
     }
     function getShortShareUrl() {
-      // Clean short URL without Telegram query/hash bloat
-      const clean = window.location.origin && window.location.origin !== "null"
+      return (window.location.origin && window.location.origin !== "null")
         ? (window.location.origin + window.location.pathname).replace(/index\.html$/, "")
         : "https://t.me/share";
-      return clean;
+    }
+    function getChallengeText() {
+      const sc = game.score.toLocaleString();
+      if (game.mode === "rush") return `I hit ${sc} in 90s Combo Rush on Block Craft. Beat my speed run!`;
+      if (game.mode === "daily") return `Daily Block Craft complete: ${sc} pts on today's seed. Your turn!`;
+      return `I scored ${sc} pts in Block Craft (${game.mode.toUpperCase()}). Can you beat me?`;
     }
     document.getElementById("shareActionBtn").onclick = () => {
-      const shortUrl = getShortShareUrl();
-      const text = `Block Craft: ${game.score.toLocaleString()} pts (${game.mode.toUpperCase()}). Beat my score!`;
-      const url = `https://t.me/share/url?url=${encodeURIComponent(shortUrl)}&text=${encodeURIComponent(text)}`;
+      const url = `https://t.me/share/url?url=${encodeURIComponent(getShortShareUrl())}&text=${encodeURIComponent(getChallengeText())}`;
       if (tg && tg.openTelegramLink) tg.openTelegramLink(url); else window.open(url, "_blank");
     };
     document.getElementById("copyScoreBtn").onclick = async () => {
-      const msg = `Block Craft — ${game.score.toLocaleString()} pts (${game.mode.toUpperCase()}) ${getShortShareUrl()}`;
-      try { await navigator.clipboard.writeText(msg); showToast("Score copied!"); }
+      try { await navigator.clipboard.writeText(`${getChallengeText()} ${getShortShareUrl()}`); showToast("Challenge copied!"); }
       catch (e) { showToast("Copy failed"); }
     };
+    document.getElementById("saveCardBtn").onclick = () => {
+      const c = document.createElement("canvas"); c.width = 600; c.height = 360;
+      const g = c.getContext("2d");
+      const bg = g.createLinearGradient(0, 0, 600, 360);
+      bg.addColorStop(0, "#241a6e"); bg.addColorStop(1, "#080f2e");
+      g.fillStyle = bg; g.fillRect(0, 0, 600, 360);
+      g.strokeStyle = "rgba(190,175,255,.35)"; g.lineWidth = 4; g.strokeRect(18, 18, 564, 324);
+      g.fillStyle = "#c9b7ff"; g.font = "900 26px system-ui, sans-serif"; g.textAlign = "center";
+      g.fillText("BLOCK CRAFT", 300, 74);
+      g.fillStyle = "#6df5c8"; g.font = "800 16px system-ui, sans-serif";
+      g.fillText(game.mode.toUpperCase() + " MODE • LV " + profile.level, 300, 108);
+      g.fillStyle = "#ffcf5a"; g.font = "900 76px system-ui, sans-serif";
+      g.fillText(game.score.toLocaleString(), 300, 204);
+      g.fillStyle = "rgba(255,255,255,.78)"; g.font = "800 18px system-ui, sans-serif";
+      g.fillText("BEST: " + profile.best.toLocaleString() + "  •  STREAK: " + profile.streak + "D", 300, 258);
+      g.fillStyle = "rgba(222,217,255,.5)"; g.font = "700 13px system-ui, sans-serif";
+      g.fillText(getShortShareUrl(), 300, 304);
+      const a = document.createElement("a"); a.download = "block-craft-score.png"; a.href = c.toDataURL("image/png"); a.click();
+      showToast("Score card saved!");
+    };
+    document.getElementById("openChestBtn").onclick = () => {
+      if (profile.points < 300) return showToast("Need 300 pts");
+      profile.points -= 300;
+      const roll = Math.random();
+      if (roll < 0.35) { profile.inv.undo += 2; showToast("Lucky Chest: +2 Undo!"); }
+      else if (roll < 0.7) { profile.inv.hammer += 2; showToast("Lucky Chest: +2 Hammer!"); }
+      else { profile.points += 450; showToast("Lucky Chest: +450 pts!"); }
+      saveProfile(); sound.onNewBest(); renderShop(); updateUI();
+    };
+    document.getElementById("pickCampaignBtn").onclick = () => {
+      game.campaignStage = (game.campaignStage % 5) + 1;
+      startFreshGame("zen");
+      game.starGoal = 3 + game.campaignStage; game.gemGoal = 3 + game.campaignStage;
+      showCallout("CHAPTER " + game.campaignStage, "#6df5c8");
+    };
+    function renderBadges() {
+      const el = document.getElementById("badgesRow"); if (!el) return;
+      const b = [
+        ["First 1K", profile.best >= 1000],
+        ["Combo 3x", profile.maxCombo >= 3],
+        ["50 Lines", profile.totalLines >= 50],
+        ["3-Day Streak", profile.streak >= 3],
+        ["LV 5+", profile.level >= 5]
+      ];
+      el.innerHTML = b.map(([n, on]) => `<span class="badge-pill ${on ? "on" : ""}">${on ? "★ " : ""}${n}</span>`).join("");
+    }
+    function syncA11yButtons() {
+      const cb = localStorage.getItem("bc_cb") === "1", rm = localStorage.getItem("bc_rm") === "1";
+      document.body.classList.toggle("reduce-motion", rm);
+      document.getElementById("menuCbToggle").textContent = `Colorblind Patterns: ${cb ? "ON" : "OFF"}`;
+      document.getElementById("menuRmToggle").textContent = `Reduced Motion: ${rm ? "ON" : "OFF"}`;
+    }
+    document.getElementById("menuCbToggle").onclick = () => { localStorage.setItem("bc_cb", localStorage.getItem("bc_cb") === "1" ? "0" : "1"); syncA11yButtons(); };
+    document.getElementById("menuRmToggle").onclick = () => { localStorage.setItem("bc_rm", localStorage.getItem("bc_rm") === "1" ? "0" : "1"); syncA11yButtons(); };
+    const WEEKLY_EVENTS = ["+20% Star Bonus", "Tight Board Bonus", "Rush Combo Boost", "Double Daily XP"];
+    document.getElementById("eventPill").textContent = "WEEKLY EVENT: " + WEEKLY_EVENTS[new Date().getDay() % WEEKLY_EVENTS.length];
+    syncA11yButtons();
 
     // ==================== CANVAS RENDERER ====================
     const canvas = document.getElementById("gameCanvas");
@@ -1345,6 +1390,31 @@ canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:
       ctx.strokeStyle = "rgba(255,255,255,.36)"; ctx.lineWidth = Math.max(1, size * 0.03); ctx.stroke();
       ctx.strokeStyle = "rgba(255,255,255,.16)"; ctx.lineWidth = 0.8;
       roundedBox(tx + 0.5, ty + 0.5, ts - 1, ts - 1, r); ctx.stroke();
+      const skinStyle = (BLOCK_SKINS[profile.equippedBlock] || BLOCK_SKINS.classic).style || "bevel";
+      if (skinStyle === "origami") {
+        ctx.beginPath(); ctx.moveTo(tx + 1, ty + 1); ctx.lineTo(tx + ts - 1, ty + ts - 1);
+        ctx.strokeStyle = "rgba(255,255,255,.32)"; ctx.lineWidth = 1.2; ctx.stroke();
+      } else if (skinStyle === "circuit") {
+        ctx.strokeStyle = th.light; ctx.lineWidth = 1.2; ctx.globalAlpha = alpha * 0.7;
+        ctx.strokeRect(tx + bevel, ty + bevel, Math.max(2, ts - bevel * 2), Math.max(2, ts - bevel * 2));
+        ctx.fillStyle = th.light; ctx.beginPath(); ctx.arc(tx + ts * 0.5, ty + ts * 0.5, Math.max(1.5, ts * 0.12), 0, Math.PI * 2); ctx.fill();
+        ctx.globalAlpha = alpha;
+      } else if (skinStyle === "frame") {
+        ctx.strokeStyle = th.dark; ctx.lineWidth = Math.max(1.8, ts * 0.11);
+        roundedBox(tx + 2, ty + 2, ts - 4, ts - 4, r); ctx.stroke();
+      } else if (skinStyle === "diamond") {
+        ctx.strokeStyle = "#0A0E17"; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(tx + ts/2, ty + 2); ctx.lineTo(tx + ts - 2, ty + ts/2); ctx.lineTo(tx + ts/2, ty + ts - 2); ctx.lineTo(tx + 2, ty + ts/2); ctx.closePath(); ctx.stroke();
+      } else if (skinStyle === "core") {
+        ctx.fillStyle = th.light; ctx.globalAlpha = alpha * 0.85;
+        roundedBox(tx + ts * 0.3, ty + ts * 0.3, ts * 0.4, ts * 0.4, 2); ctx.fill();
+        ctx.globalAlpha = alpha;
+      }
+      if (localStorage.getItem("bc_cb") === "1" && ts >= 14) {
+        const m = { blue: "●", cyan: "▲", green: "■", yellow: "◆", orange: "+", red: "✕", purple: "★" }[colorKey] || "•";
+        ctx.fillStyle = "rgba(255,255,255,.78)"; ctx.font = `900 ${Math.floor(ts * 0.38)}px system-ui`;
+        ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(m, tx + ts / 2, ty + ts / 2);
+      }
       if (item) drawCollectible(tx + ts / 2, ty + ts / 2, ts * 0.62, item, alpha);
       ctx.restore();
     }
@@ -1406,7 +1476,7 @@ canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:
       } else if (game.dragIndex !== -1 && game.invalidCell) {
         const p = game.tray[game.dragIndex];
         if (p) {
-          ctx.save(); ctx.strokeStyle = "rgba(255,107,138,.7)"; ctx.lineWidth = 2;
+          ctx.save(); ctx.strokeStyle = "rgba(255,107,138,.78)"; ctx.lineWidth = 2;
           for (const [dr, dc] of p.cells) {
             const rr = game.invalidCell.r + dr, cc = game.invalidCell.c + dc;
             if (rr >= 0 && rr < CONFIG.GRID_SIZE && cc >= 0 && cc < CONFIG.GRID_SIZE) {
@@ -1415,6 +1485,15 @@ canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:
             }
           }
           ctx.restore();
+        }
+      }
+      if (game.hammerMode && game.hammerCell) {
+        const { r, c } = game.hammerCell;
+        if (r >= 0 && r < CONFIG.GRID_SIZE && c >= 0 && c < CONFIG.GRID_SIZE && game.grid[r][c]) {
+          const hasItem = !!game.grid[r][c].item;
+          ctx.save(); ctx.strokeStyle = hasItem ? "#ff6fa5" : "#ffd66e"; ctx.lineWidth = 3;
+          roundedBox(stage.bx+c*stage.cSize+2, stage.by+r*stage.cSize+2, stage.cSize-4, stage.cSize-4, 4);
+          ctx.stroke(); ctx.restore();
         }
       }
 
@@ -1427,13 +1506,15 @@ canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:
       }
 
       roundedBox(6, stage.trayY - 4, stage.w - 12, stage.trayH + 2, 18); ctx.fillStyle = "rgba(0,0,0,.28)"; ctx.fill(); ctx.strokeStyle = "rgba(190,175,255,.16)"; ctx.lineWidth = 1; ctx.stroke();
-      const miniPx = Math.min(stage.cSize*0.6, 26);
+      const maxSlotH = Math.max(46, stage.trayH - 18);
+      const maxSlotW = Math.max(46, (stage.w - 36) / 3 - 10);
       game.tray.forEach((p, idx) => {
         if (!p || p.used || idx === game.dragIndex) return;
         if (p.scale < 1) p.scale = Math.min(1, p.scale + dt*5);
-        const slot = stage.slots[idx], fits = hasAnyMove(p), pw = p.cols*miniPx, ph = p.rows*miniPx;
+        const piecePx = Math.min(stage.cSize * 0.58, 25, maxSlotH / p.rows, maxSlotW / p.cols);
+        const slot = stage.slots[idx], fits = hasAnyMove(p), pw = p.cols*piecePx, ph = p.rows*piecePx;
         ctx.save(); ctx.translate(slot.x, slot.y); ctx.scale(p.scale, p.scale);
-        for (const [dr, dc] of p.cells) drawTile(-pw/2+dc*miniPx, -ph/2+dr*miniPx, miniPx, p.color, fits?1:0.34);
+        for (const [dr, dc] of p.cells) drawTile(-pw/2+dc*piecePx, -ph/2+dr*piecePx, piecePx, p.color, fits?1:0.34);
         ctx.restore();
       });
 
@@ -1528,8 +1609,14 @@ canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:
     });
 
     canvas.addEventListener("pointermove", (e) => {
+      const pt = getLocalPt(e);
+      if (game.hammerMode) {
+        if (pt.y >= stage.by && pt.y <= stage.by + stage.bSize && pt.x >= stage.bx && pt.x <= stage.bx + stage.bSize) {
+          game.hammerCell = { r: Math.floor((pt.y - stage.by) / stage.cSize), c: Math.floor((pt.x - stage.bx) / stage.cSize) };
+        } else game.hammerCell = null;
+      }
       if (game.dragIndex === -1) return;
-      const pt = getLocalPt(e); game.ptrX = pt.x; game.ptrY = pt.y; refreshHoverCell();
+      game.ptrX = pt.x; game.ptrY = pt.y; refreshHoverCell();
     });
 
     function finishPointer(e) {
