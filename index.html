@@ -177,7 +177,7 @@ canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:
         <button class="ctrl-btn" id="musicBtn" title="Music"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></button>
         <button class="ctrl-btn" id="sfxBtn" title="Sound"><svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6l-5 4H4Z"/><path d="M16 9a5 5 0 0 1 0 6M18.5 6.5a9 9 0 0 1 0 11"/></svg></button>
         <button class="ctrl-btn" id="vibroBtn" title="Vibration"><svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M4 8v8M20 8v8"/></svg></button>
-        <button class="ctrl-btn" id="menuBtn" title="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.2.9-1.2 2.1-1.4-.6a8 8 0 0 1-1.7 1l-.2 1.5h-2.4l-.2-1.5a8 8 0 0 1-1.7-1l-1.4.6-1.2-2.1 1.2-.9a7 7 0 0 1 0-2l-1.2-.9 1.2-2.1 1.4.6a8 8 0 0 1 1.7-1l.2-1.5h2.4l.2 1.5a8 8 0 0 1 1.7 1l1.4-.6 1.2 2.1-1.2.9a7 7 0 0 1 0 2Z"/></svg></button>
+        <button class="ctrl-btn" id="menuBtn" title="Settings"><svg viewBox="0 0 24 24" style="width:18px;height:18px;display:block"><circle cx="12" cy="12" r="3"/><path d="M12 2v2.5M12 19.5V22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2 12h2.5M19.5 12H22M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/><circle cx="12" cy="12" r="7.2" stroke-dasharray="3.2 2.4"/></svg></button>
       </div>
     </div>
 
@@ -251,7 +251,7 @@ canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:
           <span>Clear Center 3x3</span>
           <span class="ad-chip" id="reviveQuotaBadge" style="color:#191936;">AD &bull; 2/2</span>
         </button>
-        <button class="btn-glass" id="shareActionBtn">Challenge a Friend (Short Link)</button><button class="btn-glass" id="saveCardBtn">Save Score Card Image</button><button class="btn-glass" id="copyScoreBtn">Copy Score</button><div class="ad-note">Optional Swap &amp; Revive ads reset every new game.</div>
+        <button class="btn-glass" id="shareActionBtn">Challenge a Friend</button><button class="btn-glass" id="saveCardBtn">Save Score Card Image</button><div class="ad-note">Optional Swap &amp; Revive ads reset every new game.</div>
         <button class="btn-glass" id="newMatchActionBtn">Start New Game</button>
       </div>
     </div>
@@ -261,7 +261,7 @@ canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:
   <div class="modal-backdrop" id="shopModal">
     <div class="modal-panel">
       <h2>Craft Shop</h2>
-      <div class="bal" id="shopBal">0</div><button class="chest-btn" id="openChestBtn">Open Lucky Chest &bull; 300 pts (Charges or Bonus)</button>
+      <div class="bal" id="shopBal">0</div><button class="chest-btn" id="openChestBtn">Lucky Chest &bull; Costs 300 pts (Win Undo, Hammer or 450 pts)</button>
       <div class="tab-row">
         <button class="tab-btn active" data-shop-tab="blocks">Blocks</button>
         <button class="tab-btn" data-shop-tab="boards">Boards</button>
@@ -336,6 +336,7 @@ canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:
         <button class="btn-glass" id="menuSfxToggle">Sound Effects: ON</button>
         <button class="btn-glass" id="menuVibroToggle">Vibration: ON</button>
         <button class="btn-glass" id="menuCbToggle">Colorblind Patterns: OFF</button><button class="btn-glass" id="menuRmToggle">Reduced Motion: OFF</button><button class="btn-primary-green" id="menuRestartBtn">Restart Match</button>
+        <button class="btn-glass" id="menuAdminBtn" style="display:none;border-color:var(--mint);color:var(--mint);">Admin Panel</button>
         <button class="btn-glass" id="menuHomeBtn">Main menu</button>
         <button class="btn-glass" data-close-modal="menuModal">Resume</button>
       </div>
@@ -352,11 +353,71 @@ canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:
     </div>
   </div>
 
+
+  <!-- Maintenance Overlay (shown to non-admins when paused) -->
+  <div class="modal-backdrop" id="maintenanceOverlay" style="z-index:200;align-items:center;padding:24px;">
+    <div class="modal-panel" style="border-radius:28px;border-bottom:1px solid rgba(190,175,255,.28);max-width:360px;">
+      <h2 style="color:var(--gold)">UNDER MAINTENANCE</h2>
+      <p class="sub" id="maintMsgTxt" style="margin-top:10px;font-size:15px;">We will be right back!</p>
+    </div>
+  </div>
+
+  <!-- Admin Panel Modal (only visible to ADMIN_TG_ID) -->
+  <div class="modal-backdrop" id="adminModal">
+    <div class="modal-panel">
+      <h2 style="color:var(--mint)">ADMIN PANEL</h2>
+      <p class="sub">Live stats, player points, and maintenance mode.</p>
+      <div class="stats-grid" id="adminStatsGrid">
+        <div class="stat-card"><div class="stat-label">Total Players</div><div class="stat-number" id="admTotalPlayers">-</div></div>
+        <div class="stat-card"><div class="stat-label">New (24h)</div><div class="stat-number" id="admNew24h">-</div></div>
+        <div class="stat-card"><div class="stat-label">Active (24h)</div><div class="stat-number" id="admActive24h">-</div></div>
+      </div>
+      <div class="shop-card" style="flex-direction:column;align-items:stretch;gap:8px;margin-bottom:10px;text-align:left;">
+        <div class="shop-title">Adjust Player Points</div>
+        <input id="admTargetId" type="number" placeholder="Target Telegram ID" style="padding:10px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.35);color:#fff;font-weight:700;" />
+        <input id="admDelta" type="number" placeholder="Points (+/- e.g. 500 or -200)" style="padding:10px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.35);color:#fff;font-weight:700;" />
+        <button class="btn-primary-green" id="admApplyPtsBtn" style="min-height:42px;">Apply Points</button>
+      </div>
+      <div class="shop-card" style="flex-direction:column;align-items:stretch;gap:8px;margin-bottom:12px;text-align:left;">
+        <div class="shop-title">Maintenance Mode</div>
+        <input id="admMaintMsg" type="text" placeholder="Custom message (e.g. Under maintenance, back soon)" style="padding:10px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.35);color:#fff;font-weight:700;" />
+        <div style="display:flex;gap:8px;">
+          <button class="btn-glass" id="admPauseBtn" style="flex:1;min-height:42px;border-color:var(--pink);color:var(--pink);">Pause Game</button>
+          <button class="btn-primary-green" id="admResumeBtn" style="flex:1;min-height:42px;">Resume Game</button>
+        </div>
+      </div>
+      <button class="btn-glass" id="admRefreshBtn" style="margin-bottom:8px;">Refresh Stats</button>
+      <button class="btn-glass" data-close-modal="adminModal">Close</button>
+    </div>
+  </div>
+
+  <!-- Score Card Preview Modal (for Telegram WebView saving) -->
+  <div class="modal-backdrop" id="scoreCardModal" style="align-items:center;padding:18px;">
+    <div class="modal-panel" style="border-radius:28px;border-bottom:1px solid rgba(190,175,255,.28);max-width:360px;">
+      <h2>SCORE CARD</h2>
+      <p class="sub">Long-press the image below to save it to your gallery.</p>
+      <img id="scoreCardImg" style="width:100%;border-radius:14px;border:1px solid var(--line);margin-bottom:12px;" alt="Score Card" />
+      <button class="btn-glass" data-close-modal="scoreCardModal">Close</button>
+    </div>
+  </div>
+
+  <!-- Campaign Chapters Picker Modal -->
+  <div class="modal-backdrop" id="campaignModal">
+    <div class="modal-panel">
+      <h2>CAMPAIGN CHAPTERS</h2>
+      <p class="sub">Pick a stage. Clear all Stars &amp; Gems to earn the bonus!</p>
+      <div class="item-list" id="campaignList"></div>
+      <button class="btn-glass" data-close-modal="campaignModal">Close</button>
+    </div>
+  </div>
+
   <script>
     const CONFIG = {
       ADSGRAM_BLOCK_ID: "YOUR_ADSGRAM_BLOCK_ID",
       SUPABASE_URL: "",
       SUPABASE_ANON_KEY: "",
+      ADMIN_TG_ID: 0, // Replace 0 with your numeric Telegram user ID from @userinfobot
+      BOT_USERNAME: "YOUR_BOT_USERNAME", // Replace with your Telegram bot username (no @)
       GRID_SIZE: 8,
       MAX_REVIVES_PER_GAME: 2,
       MAX_SWAPS_PER_GAME: 2,
@@ -784,15 +845,16 @@ canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:
       return false;
     }
 
-    function dealTray(ensurePlayable = false) {
-      const total = SHAPES.reduce((s, item) => s + item.weight, 0);
+    function dealTray(ensurePlayable = false, starterOnly = false) {
+      const pool = starterOnly ? SHAPES.filter(s => s.cells.length <= 4) : SHAPES;
+      const total = pool.reduce((s, item) => s + item.weight, 0);
       const roll = () => {
         let pick = rngFn() * total;
-        for (const item of SHAPES) {
+        for (const item of pool) {
           pick -= item.weight;
           if (pick <= 0) return buildPiece(item, THEME_KEYS[Math.floor(rngFn() * THEME_KEYS.length)]);
         }
-        return buildPiece(SHAPES[0], "blue");
+        return buildPiece(pool[0], "blue");
       };
       let filled = 0;
       for (let r = 0; r < CONFIG.GRID_SIZE; r++) for (let c = 0; c < CONFIG.GRID_SIZE; c++) if (game.grid[r][c]) filled++;
@@ -959,7 +1021,7 @@ canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:
       [[2,2,"blue","star"],[2,5,"purple","gem"],[5,2,"green","star"],[5,5,"orange","gem"]].forEach(([r,c,col,item]) => {
         game.grid[r][c] = { color: col, item };
       });
-      dealTray(false);
+      dealTray(true, true);
       closeAllModals();
       updateUI();
     }
@@ -1242,10 +1304,22 @@ canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:
       el.textContent = msg; el.classList.add("show");
       clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("show"), 1900);
     }
+    function getMyTgId() {
+      return (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.id) || 0;
+    }
+    function isAdminUser() {
+      const id = getMyTgId();
+      return Boolean(CONFIG.ADMIN_TG_ID && Number(id) === Number(CONFIG.ADMIN_TG_ID));
+    }
     function getShortShareUrl() {
-      return (window.location.origin && window.location.origin !== "null")
+      const uid = getMyTgId();
+      if (CONFIG.BOT_USERNAME && CONFIG.BOT_USERNAME !== "YOUR_BOT_USERNAME") {
+        return `https://t.me/${CONFIG.BOT_USERNAME}/app?startapp=ref_${uid}`;
+      }
+      const base = (window.location.origin && window.location.origin !== "null")
         ? (window.location.origin + window.location.pathname).replace(/index\.html$/, "")
         : "https://t.me/share";
+      return uid ? `${base}?ref=${uid}` : base;
     }
     function getChallengeText() {
       const sc = game.score.toLocaleString();
@@ -1256,10 +1330,6 @@ canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:
     document.getElementById("shareActionBtn").onclick = () => {
       const url = `https://t.me/share/url?url=${encodeURIComponent(getShortShareUrl())}&text=${encodeURIComponent(getChallengeText())}`;
       if (tg && tg.openTelegramLink) tg.openTelegramLink(url); else window.open(url, "_blank");
-    };
-    document.getElementById("copyScoreBtn").onclick = async () => {
-      try { await navigator.clipboard.writeText(`${getChallengeText()} ${getShortShareUrl()}`); showToast("Challenge copied!"); }
-      catch (e) { showToast("Copy failed"); }
     };
     document.getElementById("saveCardBtn").onclick = () => {
       const c = document.createElement("canvas"); c.width = 600; c.height = 360;
@@ -1278,8 +1348,18 @@ canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:
       g.fillText("BEST: " + profile.best.toLocaleString() + "  •  STREAK: " + profile.streak + "D", 300, 258);
       g.fillStyle = "rgba(222,217,255,.5)"; g.font = "700 13px system-ui, sans-serif";
       g.fillText(getShortShareUrl(), 300, 304);
-      const a = document.createElement("a"); a.download = "block-craft-score.png"; a.href = c.toDataURL("image/png"); a.click();
-      showToast("Score card saved!");
+      const dataUrl = c.toDataURL("image/png");
+      document.getElementById("scoreCardImg").src = dataUrl;
+      document.getElementById("scoreCardModal").classList.add("open");
+      if (navigator.canShare && c.toBlob) {
+        c.toBlob(blob => {
+          if (!blob) return;
+          const file = new File([blob], "block-craft-score.png", { type: "image/png" });
+          if (navigator.canShare({ files: [file] })) {
+            navigator.share({ files: [file], title: "Block Craft Score" }).catch(() => {});
+          }
+        }, "image/png");
+      }
     };
     document.getElementById("openChestBtn").onclick = () => {
       if (profile.points < 300) return showToast("Need 300 pts");
@@ -1290,11 +1370,37 @@ canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:
       else { profile.points += 450; showToast("Lucky Chest: +450 pts!"); }
       saveProfile(); sound.onNewBest(); renderShop(); updateUI();
     };
+    const CAMPAIGN_CHAPTERS = [
+      { id: 1, title: "Chapter 1: First Spark", stars: 4, gems: 4, reward: 100 },
+      { id: 2, title: "Chapter 2: Twin Lines", stars: 5, gems: 5, reward: 150 },
+      { id: 3, title: "Chapter 3: Tight Corners", stars: 6, gems: 6, reward: 200 },
+      { id: 4, title: "Chapter 4: Deep Slate", stars: 7, gems: 7, reward: 250 },
+      { id: 5, title: "Chapter 5: Grandmaster", stars: 8, gems: 8, reward: 350 }
+    ];
     document.getElementById("pickCampaignBtn").onclick = () => {
-      game.campaignStage = (game.campaignStage % 5) + 1;
-      startFreshGame("zen");
-      game.starGoal = 3 + game.campaignStage; game.gemGoal = 3 + game.campaignStage;
-      showCallout("CHAPTER " + game.campaignStage, "#6df5c8");
+      const list = document.getElementById("campaignList");
+      list.innerHTML = "";
+      CAMPAIGN_CHAPTERS.forEach(ch => {
+        const card = document.createElement("div");
+        card.className = "shop-card";
+        card.innerHTML = `<div class="shop-info"><div class="shop-title">${ch.title}</div><div class="shop-desc">Goal: ${ch.stars} Stars &amp; ${ch.gems} Gems &bull; Reward: +${ch.reward} pts</div></div>`;
+        const b = document.createElement("button");
+        b.className = "shop-action";
+        b.textContent = "Play";
+        b.onclick = () => {
+          game.campaignStage = ch.id;
+          startFreshGame("zen");
+          game.starGoal = ch.stars;
+          game.gemGoal = ch.gems;
+          closeAllModals();
+          showCallout("CHAPTER " + ch.id, "#6df5c8");
+          updateUI();
+        };
+        card.appendChild(b);
+        list.appendChild(card);
+      });
+      closeAllModals();
+      document.getElementById("campaignModal").classList.add("open");
     };
     function renderBadges() {
       const el = document.getElementById("badgesRow"); if (!el) return;
@@ -1655,6 +1761,84 @@ canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:
     document.getElementById("menuHomeBtn").onclick = showHome;
     document.querySelectorAll(".modal-backdrop").forEach(m => m.addEventListener("pointerdown", e => { if (e.target === m && m.id !== "adSimModal" && m.id !== "gameOverModal") m.classList.remove("open"); }));
     document.getElementById("newMatchActionBtn").addEventListener("click", () => { document.getElementById("gameOverModal").classList.remove("open"); });
+
+
+    // ==================== ADMIN, REFERRALS & MAINTENANCE ====================
+    async function initBackend() {
+      if (isAdminUser()) {
+        document.getElementById("menuAdminBtn").style.display = "flex";
+      }
+      if (!sb) return;
+      const uid = getMyTgId();
+      if (uid) {
+        const uname = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && (tg.initDataUnsafe.user.username || tg.initDataUnsafe.user.first_name)) || "Player";
+        const sp = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || "";
+        const refId = sp.startsWith("ref_") ? parseInt(sp.replace("ref_", ""), 10) : null;
+        try {
+          const { data } = await sb.rpc("register_player", { p_tg_id: uid, p_username: uname, p_ref_id: refId || null });
+          if (data && data.player && typeof data.player.points === "number") {
+            profile.points = data.player.points;
+            saveProfile();
+            updateUI();
+          }
+        } catch (e) {}
+      }
+      try {
+        const { data } = await sb.from("app_config").select("value").eq("key", "maintenance").single();
+        if (data && data.value && data.value.enabled && !isAdminUser()) {
+          document.getElementById("maintMsgTxt").textContent = data.value.message || "Under maintenance — we will be right back!";
+          document.getElementById("maintenanceOverlay").classList.add("open");
+        }
+      } catch (e) {}
+    }
+
+    async function loadAdminStats() {
+      if (!sb || !isAdminUser()) return showToast("Connect Supabase & set ADMIN_TG_ID");
+      try {
+        const { data, error } = await sb.rpc("admin_get_stats", { p_admin_id: getMyTgId() });
+        if (error) return showToast("Admin error: " + error.message);
+        document.getElementById("admTotalPlayers").textContent = data.total_players ?? 0;
+        document.getElementById("admNew24h").textContent = data.new_24h ?? 0;
+        document.getElementById("admActive24h").textContent = data.active_24h ?? 0;
+        if (data.maintenance && data.maintenance.message) {
+          document.getElementById("admMaintMsg").value = data.maintenance.message;
+        }
+      } catch (e) { showToast("Failed to load stats"); }
+    }
+
+    document.getElementById("menuAdminBtn").onclick = () => {
+      closeAllModals();
+      document.getElementById("adminModal").classList.add("open");
+      loadAdminStats();
+    };
+    document.getElementById("admRefreshBtn").onclick = loadAdminStats;
+    document.getElementById("admApplyPtsBtn").onclick = async () => {
+      const target = parseInt(document.getElementById("admTargetId").value, 10);
+      const delta = parseInt(document.getElementById("admDelta").value, 10);
+      if (!target || isNaN(delta)) return showToast("Enter valid ID and points");
+      try {
+        const { data, error } = await sb.rpc("admin_adjust_points", { p_admin_id: getMyTgId(), p_target_tg_id: target, p_delta: delta });
+        if (error) return showToast(error.message);
+        showToast("Updated! New balance: " + data.points);
+      } catch (e) { showToast("Update failed"); }
+    };
+    document.getElementById("admPauseBtn").onclick = async () => {
+      const msg = document.getElementById("admMaintMsg").value.trim() || "Under maintenance — we will be right back!";
+      try {
+        const { error } = await sb.rpc("admin_set_maintenance", { p_admin_id: getMyTgId(), p_enabled: true, p_message: msg });
+        if (error) return showToast(error.message);
+        showToast("Game paused for players");
+      } catch (e) { showToast("Failed to pause"); }
+    };
+    document.getElementById("admResumeBtn").onclick = async () => {
+      const msg = document.getElementById("admMaintMsg").value.trim() || "Under maintenance — we will be right back!";
+      try {
+        const { error } = await sb.rpc("admin_set_maintenance", { p_admin_id: getMyTgId(), p_enabled: false, p_message: msg });
+        if (error) return showToast(error.message);
+        showToast("Game resumed for everyone");
+      } catch (e) { showToast("Failed to resume"); }
+    };
+    initBackend();
 
     applyBoardSkin();
     resizeStage();
