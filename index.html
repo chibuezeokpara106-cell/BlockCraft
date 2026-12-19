@@ -124,9 +124,9 @@ canvas#gameCanvas{display:block;width:100%;height:100%;touch-action:none}
 .pl{width:100%;border-radius:10px 10px 0 0;display:flex;align-items:flex-start;justify-content:center;padding-top:6px;font-size:20px;font-weight:900;background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.05))}
 .p1 .pl{height:70px;background:linear-gradient(180deg,#ffd66e,#b9812a);color:#3a2400}.p2 .pl{height:50px}.p3 .pl{height:36px}
 .pod.me em{color:var(--gold)}
-#home{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;background:linear-gradient(170deg,#241a6e,#0c0a26 60%,#080f2e);transition:opacity .45s,transform .45s;overflow:hidden}
+#home{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;background:linear-gradient(170deg,#241a6e,#0c0a26 60%,#080f2e);transition:opacity .45s,transform .45s;overflow:hidden}#home:before,#home:after{content:"";position:absolute;width:85vmax;height:85vmax;border-radius:50%;filter:blur(75px);opacity:.55;pointer-events:none;z-index:0;animation:drift 16s ease-in-out infinite alternate}#home:before{background:radial-gradient(circle,#7448ff,transparent 65%);top:-35vmax;left:-25vmax}#home:after{background:radial-gradient(circle,#ff4f9a66,transparent 65%);bottom:-40vmax;right:-30vmax;animation-delay:-8s}.floaters{position:absolute;inset:0;pointer-events:none;z-index:0;overflow:hidden}#home>*:not(.floaters){position:relative;z-index:1}
 #home.hide{opacity:0;pointer-events:none;transform:scale(1.06)}
-.floaters i{position:absolute;bottom:-70px;border-radius:4px;opacity:.45;animation:rise linear infinite}
+.floaters i{position:absolute;bottom:-70px;border-radius:6px;opacity:.52;will-change:transform;animation:rise linear infinite}
 @keyframes rise{to{transform:translateY(-120vh) rotate(180deg)}}
 .hm-logo{text-align:center;position:relative;margin-bottom:6px}
 .hm-logo .brand-mark{width:74px;height:74px;margin:0 auto 14px;border-radius:10px;gap:6px;padding:7px}
@@ -143,7 +143,7 @@ canvas#gameCanvas{display:block;width:100%;height:100%;touch-action:none}
 .mode-row button{padding:10px 4px;border-radius:14px;border:2px solid var(--line);background:rgba(0,0,0,.3);color:#fff;cursor:pointer;font-weight:900;font-size:14px}
 .mode-row button small{display:block;margin-top:3px;font-size:10.5px;color:var(--sub);font-weight:700}
 .mode-row button.sel{border-color:var(--violet);background:rgba(157,123,255,.25)}
-@media (max-height:700px){.score-num{font-size:42px}.hm-logo h1{font-size:40px}.nav-btn{height:42px}}
+canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:fixed;bottom:84px;left:50%;transform:translateX(-50%) translateY(14px);padding:8px 16px;border-radius:99px;background:rgba(18,14,48,.92);border:1px solid rgba(190,175,255,.35);color:#fff;font-size:12px;font-weight:800;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:80}.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}.ad-note{font-size:10px;color:var(--sub);margin-top:4px;font-weight:700}@media (max-height:700px){.score-num{font-size:42px}.hm-logo h1{font-size:40px}.nav-btn{height:42px}}
 </style>
 </head>
 <body>
@@ -234,6 +234,7 @@ canvas#gameCanvas{display:block;width:100%;height:100%;touch-action:none}
   </div>
 
   <div class="callout" id="calloutTxt">RELAXING!</div>
+  <div class="toast" id="toastTxt"></div>
 
   <!-- Game Over Modal -->
   <div class="modal-backdrop" id="gameOverModal">
@@ -249,7 +250,7 @@ canvas#gameCanvas{display:block;width:100%;height:100%;touch-action:none}
           <span>Clear Center 3x3</span>
           <span class="ad-chip" id="reviveQuotaBadge" style="color:#191936;">AD &bull; 2/2</span>
         </button>
-        <button class="btn-glass" id="shareActionBtn">Share Score on Telegram</button>
+        <button class="btn-glass" id="shareActionBtn">Challenge a Friend (Short Link)</button><button class="btn-glass" id="copyScoreBtn">Copy Score</button><div class="ad-note">Optional Swap &amp; Revive ads reset every new game.</div>
         <button class="btn-glass" id="newMatchActionBtn">Start New Game</button>
       </div>
     </div>
@@ -347,8 +348,8 @@ canvas#gameCanvas{display:block;width:100%;height:100%;touch-action:none}
   <script>
     const CONFIG = {
       ADSGRAM_BLOCK_ID: "YOUR_ADSGRAM_BLOCK_ID",
-      SUPABASE_URL: "https://pakbujvunwaqcbvjqfpn.supabase.co",
-      SUPABASE_ANON_KEY: "sb_publishable_PJvoOUdxheeFcQdXdMYYEQ_PQ-zZEA-",
+      SUPABASE_URL: "",
+      SUPABASE_ANON_KEY: "",
       GRID_SIZE: 8,
       MAX_REVIVES_PER_GAME: 2,
       MAX_SWAPS_PER_GAME: 2,
@@ -388,7 +389,7 @@ canvas#gameCanvas{display:block;width:100%;height:100%;touch-action:none}
         }
       },
       brutalist: {
-        name: "Monolith Brass", desc: "Raw gunmetal & brushed gold", price: 320,
+        name: "Monolith Brass", desc: "Raw gunmetal & brushed gold", price: 950,
         palette: {
           blue:   { base: "#5C6B7D", light: "#9FB0C4", dark: "#2B333D" },
           cyan:   { base: "#4E7C82", light: "#95C4C9", dark: "#233C40" },
@@ -400,7 +401,7 @@ canvas#gameCanvas{display:block;width:100%;height:100%;touch-action:none}
         }
       },
       tokyo: {
-        name: "Shibuya Glass", desc: "High-contrast optical panels", price: 480,
+        name: "Shibuya Glass", desc: "High-contrast optical panels", price: 1400,
         palette: {
           blue:   { base: "#2F6BFF", light: "#9EC0FF", dark: "#132D7A" },
           cyan:   { base: "#00B8D9", light: "#9CF0FF", dark: "#00596B" },
@@ -412,7 +413,7 @@ canvas#gameCanvas{display:block;width:100%;height:100%;touch-action:none}
         }
       },
       terracotta: {
-        name: "Kiln Terracotta", desc: "Fired clay & desert mineral", price: 550,
+        name: "Kiln Terracotta", desc: "Fired clay & desert mineral", price: 1650,
         palette: {
           blue:   { base: "#4A6FA5", light: "#9FB9DE", dark: "#213654" },
           cyan:   { base: "#57969C", light: "#A8D5D9", dark: "#25494D" },
@@ -424,7 +425,7 @@ canvas#gameCanvas{display:block;width:100%;height:100%;touch-action:none}
         }
       },
       obsidian_gold: {
-        name: "Carbon & Amber", desc: "Stealth plates with amber edge", price: 700,
+        name: "Carbon & Amber", desc: "Stealth plates with amber edge", price: 2100,
         palette: {
           blue:   { base: "#374151", light: "#9CA3AF", dark: "#111827" },
           cyan:   { base: "#155E75", light: "#67E8F9", dark: "#082F49" },
@@ -434,33 +435,98 @@ canvas#gameCanvas{display:block;width:100%;height:100%;touch-action:none}
           red:    { base: "#9F1239", light: "#FDA4AF", dark: "#4C0519" },
           purple: { base: "#5B21B6", light: "#DDD6FE", dark: "#2E1065" }
         }
+      },
+      biolum: {
+        name: "Abyssal Biolum", desc: "Deep-sea jellyfish glow", price: 2450,
+        palette: {
+          blue:   { base: "#1D78C1", light: "#8DE4FF", dark: "#0A2A52" },
+          cyan:   { base: "#00D4C8", light: "#B8FFF9", dark: "#00595A" },
+          green:  { base: "#2AE59A", light: "#C7FFE8", dark: "#0C5E44" },
+          yellow: { base: "#B8E85A", light: "#EEFFB8", dark: "#4B6615" },
+          orange: { base: "#FF7B89", light: "#FFD1D8", dark: "#7A1E33" },
+          red:    { base: "#E64A8D", light: "#FFC2DC", dark: "#6B113B" },
+          purple: { base: "#7B61FF", light: "#D8CEFF", dark: "#2E1C8A" }
+        }
+      },
+      solar_opal: {
+        name: "Solar Opal", desc: "Iridescent museum gemstone", price: 2900,
+        palette: {
+          blue:   { base: "#6FA8FF", light: "#E0EEFF", dark: "#3457A6" },
+          cyan:   { base: "#5CE6E6", light: "#E0FFFF", dark: "#257885" },
+          green:  { base: "#7CE8B5", light: "#E6FFF2", dark: "#2B7A58" },
+          yellow: { base: "#FFE082", light: "#FFF8DC", dark: "#A67C21" },
+          orange: { base: "#FFB085", light: "#FFECE0", dark: "#A65332" },
+          red:    { base: "#FF9EB5", light: "#FFE6ED", dark: "#A33E5B" },
+          purple: { base: "#C7A6FF", light: "#F2EBFF", dark: "#6341A6" }
+        }
+      },
+      matcha_ceram: {
+        name: "Kyoto Matcha", desc: "Glazed tea-house ceramic", price: 3250,
+        palette: {
+          blue:   { base: "#4F6D7A", light: "#A9C2CC", dark: "#23333B" },
+          cyan:   { base: "#5D8B86", light: "#B2D6D2", dark: "#27403D" },
+          green:  { base: "#6F9E5A", light: "#C5E3B3", dark: "#314F24" },
+          yellow: { base: "#D6C56B", light: "#F7F0BE", dark: "#6E6225" },
+          orange: { base: "#C9855B", light: "#F2CBB2", dark: "#63381F" },
+          red:    { base: "#B56161", light: "#E8B5B5", dark: "#572424" },
+          purple: { base: "#7E6B8F", light: "#CBBCD9", dark: "#3B2E47" }
+        }
+      },
+      synth_chrome: {
+        name: "Liquid Chrome", desc: "Anodized titanium sheen", price: 3900,
+        palette: {
+          blue:   { base: "#4F6BFF", light: "#DCE3FF", dark: "#1C2985" },
+          cyan:   { base: "#1AC8ED", light: "#D6F7FF", dark: "#095770" },
+          green:  { base: "#1CE0A5", light: "#D4FFF2", dark: "#085E45" },
+          yellow: { base: "#FFC93C", light: "#FFF1C7", dark: "#8C5F00" },
+          orange: { base: "#FF6B4A", light: "#FFD9D1", dark: "#852312" },
+          red:    { base: "#F0387A", light: "#FFD1E1", dark: "#750E36" },
+          purple: { base: "#9B5DE5", light: "#E9D9FF", dark: "#461E7A" }
+        }
+      },
+      relic_ivory: {
+        name: "Relic Ivory", desc: "Carved bone & aged bronze", price: 4500,
+        palette: {
+          blue:   { base: "#6E7F91", light: "#E6EBF0", dark: "#323D4A" },
+          cyan:   { base: "#6B8F8E", light: "#E4F0F0", dark: "#314746" },
+          green:  { base: "#7A9478", light: "#E6EFE5", dark: "#394A38" },
+          yellow: { base: "#CBB07A", light: "#F7EFE0", dark: "#695530" },
+          orange: { base: "#B88463", light: "#F2E2D8", dark: "#5C3925" },
+          red:    { base: "#A66E72", light: "#F0DFE0", dark: "#522C2F" },
+          purple: { base: "#86768E", light: "#ECE6F0", dark: "#3D3242" }
+        }
       }
     };
 
     const BOARD_SKINS = {
       midnight:  { name: "Midnight Slate", desc: "Default violet-indigo frame", price: 0, a: "#454071", b: "#29294f", c: "#1b2342", well: "#34345d" },
-      aurora:    { name: "Aurora Teal", desc: "Deep teal-emerald horizon", price: 300, a: "#2e5c6b", b: "#1d3d4f", c: "#142638", well: "#244354" },
-      obsidian:  { name: "Obsidian Plum", desc: "Minimal dark plum contrast", price: 450, a: "#3a2d4c", b: "#241b33", c: "#161124", well: "#2d2340" },
-      blueprint: { name: "Drafting Grid", desc: "Cobalt studio slate surface", price: 520, a: "#27446b", b: "#182c47", c: "#0f1b2e", well: "#1e3759" },
-      sandstone: { name: "Basalt Sand", desc: "Warm architectural stone", price: 640, a: "#544940", b: "#38302b", c: "#211c19", well: "#423933" }
+      aurora:    { name: "Aurora Teal", desc: "Deep teal-emerald horizon", price: 900, a: "#2e5c6b", b: "#1d3d4f", c: "#142638", well: "#244354" },
+      obsidian:  { name: "Obsidian Plum", desc: "Minimal dark plum contrast", price: 1350, a: "#3a2d4c", b: "#241b33", c: "#161124", well: "#2d2340" },
+      blueprint: { name: "Drafting Grid", desc: "Cobalt studio slate surface", price: 1650, a: "#27446b", b: "#182c47", c: "#0f1b2e", well: "#1e3759" },
+      sandstone: { name: "Basalt Sand", desc: "Warm architectural stone", price: 1950, a: "#544940", b: "#38302b", c: "#211c19", well: "#423933" },
+      abyss:     { name: "Mariana Trench", desc: "Midnight ink & biolum cyan", price: 2400, a: "#10344A", b: "#091E2E", c: "#05111C", well: "#0D293B" },
+      sakura:    { name: "Dusk Pavilion", desc: "Soft plum & rose-gold rim", price: 2750, a: "#573752", b: "#382136", c: "#211321", well: "#452B42" },
+      jade_hall: { name: "Imperial Jade", desc: "Carved nephrite board tray", price: 3200, a: "#295248", b: "#1A3630", c: "#10211D", well: "#20423A" },
+      eclipse:   { name: "Solar Eclipse", desc: "Charcoal rim, warm corona", price: 3800, a: "#4A3A32", b: "#241F21", c: "#121014", well: "#2E2729" },
+      alabaster: { name: "Gallery Alabaster", desc: "Sculpted soft-dark marble", price: 4400, a: "#4F5466", b: "#343847", c: "#212430", well: "#3E4354" }
     };
 
     const SOUND_PACKS = {
       bell:    { name: "Soft Chimes", desc: "Warm marimba & bell harmonics", price: 0 },
-      kalimba: { name: "Wood Kalimba", desc: "Cozy thumb-piano resonance", price: 200 },
-      synth:   { name: "Air Synth", desc: "Crisp glassy arcade plucks", price: 350 },
-      marimba: { name: "Studio Marimba", desc: "Dry wooden mallet transients", price: 480 },
-      tape:    { name: "Analog Tape", desc: "Detuned lo-fi chord plucks", price: 620 }
+      kalimba: { name: "Wood Kalimba", desc: "Cozy thumb-piano resonance", price: 650 },
+      synth:   { name: "Air Synth", desc: "Crisp glassy arcade plucks", price: 1100 },
+      marimba: { name: "Studio Marimba", desc: "Dry wooden mallet transients", price: 1500 },
+      tape:    { name: "Analog Tape", desc: "Detuned lo-fi chord plucks", price: 1950 }
     };
 
     const BOOST_ITEMS = [
-      { id: "undo", name: "Undo Charge", desc: "Rewind your last move (+1)", price: 60 },
-      { id: "hammer", name: "Hammer Charge", desc: "Smash any single block (+1)", price: 80 },
-      { id: "bomb_3x3", name: "Core Detonator", desc: "Clear center 3x3 right now", price: 220 },
-      { id: "time_freeze", name: "Rush Extender", desc: "+25s bonus on current Rush run", price: 180 }
+      { id: "undo", name: "Undo Charge", desc: "Rewind your last move (+1)", price: 180 },
+      { id: "hammer", name: "Hammer Charge", desc: "Smash any single block (+1)", price: 240 },
+      { id: "bomb_3x3", name: "Core Detonator", desc: "Clear center 3x3 right now", price: 650 },
+      { id: "time_freeze", name: "Rush Extender", desc: "+25s bonus on current Rush run", price: 520 }
     ];
 
-    // ==================== PERSISTENCE & PROFILE ====================
+// ==================== PERSISTENCE & PROFILE ====================
     const todayStr = () => new Date().toISOString().slice(0, 10);
     const defaultProfile = () => ({
       points: 120,
@@ -711,7 +777,7 @@ canvas#gameCanvas{display:block;width:100%;height:100%;touch-action:none}
       score: 0, announcedBest: false, combo: 0, gameOver: false,
       starGoal: 5, gemGoal: 5, starsGot: 0, gemsGot: 0,
       revivesUsed: 0, swapsUsed: 0, lastSwapAt: 0,
-      dragIndex: -1, ptrX: 0, ptrY: 0, hoverCell: null, previewLines: { rows: [], cols: [] },
+      dragIndex: -1, ptrX: 0, ptrY: 0, hoverCell: null, invalidCell: null, hammerCell: null, previewLines: { rows: [], cols: [] },
       particles: [], tilePops: [], beams: [], flyers: [], popups: [], shakeTime: 0, shakeMag: 0, pulseWave: null, clearWaves: []
     };
 
@@ -902,7 +968,7 @@ canvas#gameCanvas{display:block;width:100%;height:100%;touch-action:none}
       game.score = 0; game.announcedBest = false; game.combo = 0; game.gameOver = false;
       game.starGoal = 5; game.gemGoal = 5; game.starsGot = 0; game.gemsGot = 0;
       game.revivesUsed = 0; game.swapsUsed = 0; game.lastSwapAt = 0;
-      game.dragIndex = -1; game.hoverCell = null; game.previewLines = { rows: [], cols: [] };
+      game.dragIndex = -1; game.hoverCell = null; game.invalidCell = null; game.previewLines = { rows: [], cols: [] };
       game.particles = []; game.tilePops = []; game.beams = []; game.flyers = []; game.popups = []; game.pulseWave = null; game.clearWaves = [];
 
       [[2,2,"blue","star"],[2,5,"purple","gem"],[5,2,"green","star"],[5,5,"orange","gem"]].forEach(([r,c,col,item]) => {
@@ -1183,20 +1249,39 @@ canvas#gameCanvas{display:block;width:100%;height:100%;touch-action:none}
       b.classList.add("active"); renderLeaderboard();
     });
 
+    function showToast(msg) {
+      const el = document.getElementById("toastTxt");
+      if (!el) return;
+      el.textContent = msg; el.classList.add("show");
+      clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("show"), 1800);
+    }
+    function getShortShareUrl() {
+      // Clean short URL without Telegram query/hash bloat
+      const clean = window.location.origin && window.location.origin !== "null"
+        ? (window.location.origin + window.location.pathname).replace(/index\.html$/, "")
+        : "https://t.me/share";
+      return clean;
+    }
     document.getElementById("shareActionBtn").onclick = () => {
-      const text = encodeURIComponent(`I scored ${game.score.toLocaleString()} in Block Craft (${game.mode.toUpperCase()}). Can you beat me?`);
-      const url = `https://t.me/share/url?url=${encodeURIComponent(window.location.href)}&text=${text}`;
+      const shortUrl = getShortShareUrl();
+      const text = `Block Craft: ${game.score.toLocaleString()} pts (${game.mode.toUpperCase()}). Beat my score!`;
+      const url = `https://t.me/share/url?url=${encodeURIComponent(shortUrl)}&text=${encodeURIComponent(text)}`;
       if (tg && tg.openTelegramLink) tg.openTelegramLink(url); else window.open(url, "_blank");
+    };
+    document.getElementById("copyScoreBtn").onclick = async () => {
+      const msg = `Block Craft — ${game.score.toLocaleString()} pts (${game.mode.toUpperCase()}) ${getShortShareUrl()}`;
+      try { await navigator.clipboard.writeText(msg); showToast("Score copied!"); }
+      catch (e) { showToast("Copy failed"); }
     };
 
     // ==================== CANVAS RENDERER ====================
     const canvas = document.getElementById("gameCanvas");
-    const ctx = canvas.getContext("2d");
+    const ctx = canvas.getContext("2d", { alpha: true, desynchronized: true });
     const stage = { w: 0, h: 0, dpr: 1, bx: 0, by: 0, bSize: 0, cSize: 0, trayY: 0, trayH: 0, slots: [] };
 
     function resizeStage() {
       const rect = canvas.parentElement.getBoundingClientRect();
-      stage.dpr = Math.min(window.devicePixelRatio || 1, 3);
+      stage.dpr = Math.min(window.devicePixelRatio || 1, 2);
       stage.w = rect.width; stage.h = rect.height;
       canvas.width = Math.floor(stage.w * stage.dpr); canvas.height = Math.floor(stage.h * stage.dpr);
       ctx.setTransform(stage.dpr, 0, 0, stage.dpr, 0, 0);
@@ -1318,6 +1403,19 @@ canvas#gameCanvas{display:block;width:100%;height:100%;touch-action:none}
       if (game.dragIndex !== -1 && game.hoverCell) {
         const p = game.tray[game.dragIndex];
         if (p) for (const [dr, dc] of p.cells) drawTile(stage.bx+(game.hoverCell.c+dc)*stage.cSize, stage.by+(game.hoverCell.r+dr)*stage.cSize, stage.cSize, p.color, 0.42);
+      } else if (game.dragIndex !== -1 && game.invalidCell) {
+        const p = game.tray[game.dragIndex];
+        if (p) {
+          ctx.save(); ctx.strokeStyle = "rgba(255,107,138,.7)"; ctx.lineWidth = 2;
+          for (const [dr, dc] of p.cells) {
+            const rr = game.invalidCell.r + dr, cc = game.invalidCell.c + dc;
+            if (rr >= 0 && rr < CONFIG.GRID_SIZE && cc >= 0 && cc < CONFIG.GRID_SIZE) {
+              roundedBox(stage.bx+cc*stage.cSize+2, stage.by+rr*stage.cSize+2, stage.cSize-4, stage.cSize-4, 3);
+              ctx.stroke();
+            }
+          }
+          ctx.restore();
+        }
       }
 
       for (let i=game.beams.length-1; i>=0; i--) {
@@ -1389,8 +1487,11 @@ canvas#gameCanvas{display:block;width:100%;height:100%;touch-action:none}
       const dPx = stage.cSize * 0.96;
       const c = Math.round(((game.ptrX - (p.cols*dPx)/2) - stage.bx) / stage.cSize);
       const r = Math.round((((game.ptrY - CONFIG.THUMB_OFFSET_Y) - (p.rows*dPx)/2) - stage.by) / stage.cSize);
-      if (canPlace(p, r, c)) { game.hoverCell = { r, c }; game.previewLines = getLinePreview(p, r, c); }
-      else { game.hoverCell = null; game.previewLines = { rows: [], cols: [] }; }
+      if (canPlace(p, r, c)) { game.hoverCell = { r, c }; game.invalidCell = null; game.previewLines = getLinePreview(p, r, c); }
+      else {
+        game.hoverCell = null; game.previewLines = { rows: [], cols: [] };
+        game.invalidCell = (r >= -1 && r < CONFIG.GRID_SIZE && c >= -1 && c < CONFIG.GRID_SIZE) ? { r, c } : null;
+      }
     }
 
     canvas.addEventListener("pointerdown", (e) => {
@@ -1441,6 +1542,10 @@ canvas#gameCanvas{display:block;width:100%;height:100%;touch-action:none}
     canvas.addEventListener("pointerup", finishPointer);
     canvas.addEventListener("pointercancel", finishPointer);
     window.addEventListener("pointerdown", () => sound.init(), { once: true });
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) sound.stopAmbientMusic();
+      else if (!sound.musicMuted && sound.ctx) { if (sound.ctx.state === "suspended") sound.ctx.resume(); sound.startAmbientMusic(); }
+    });
 
     setInterval(() => {
       if (!game.gameOver && game.lastSwapAt > 0) updateUI();
