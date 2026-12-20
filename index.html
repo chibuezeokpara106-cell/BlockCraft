@@ -1233,30 +1233,79 @@ canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:
     }
 
     let lbTab = 'weekly', lbMode = 'all';
-    document.querySelectorAll('[data-lb-mode]').forEach(b => b.onclick = () => { document.querySelectorAll('[data-lb-mode]').forEach(x => x.classList.remove('active')); b.classList.add('active'); lbMode = b.dataset.lbMode; renderLeaderboard(); });
+    document.querySelectorAll('[data-lb-mode]').forEach(b => b.onclick = () => {
+      document.querySelectorAll('[data-lb-mode]').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      lbMode = b.dataset.lbMode;
+      renderLeaderboard();
+    });
     async function renderLeaderboard() {
       const list = document.getElementById("lbList");
+      const subEl = document.getElementById("lbSub");
       const meName = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && (tg.initDataUnsafe.user.first_name || tg.initDataUnsafe.user.username)) || "You";
-      let rows = [
-        { name: "Chikamso", score: 3420 },
-        { name: "Emeka", score: 2890 },
-        { name: meName, score: profile.best, me: true },
-        { name: "Kemi", score: 1420 },
-        { name: "David", score: 980 }
-      ];
+      const myId = getMyTgId();
+
+      const fallbackByMode = {
+        all:   [{ name: "Chikamso", score: 3420 }, { name: "Emeka", score: 2890 }, { name: "Kemi", score: 1420 }, { name: "David", score: 980 }],
+        zen:   [{ name: "Chikamso", score: 3100 }, { name: "Emeka", score: 2450 }, { name: "Kemi", score: 1210 }, { name: "David", score: 740 }],
+        daily: [{ name: "Emeka", score: 2180 }, { name: "Chikamso", score: 1940 }, { name: "Kemi", score: 960 }, { name: "David", score: 620 }],
+        rush:  [{ name: "Chikamso", score: 2650 }, { name: "David", score: 2110 }, { name: "Emeka", score: 1680 }, { name: "Kemi", score: 890 }]
+      };
+      const periodScale = lbTab === 'weekly' ? 0.85 : 1;
+      let rows = (fallbackByMode[lbMode] || fallbackByMode.all).map(r => ({
+        name: r.name,
+        score: Math.round(r.score * periodScale)
+      }));
+      rows.push({ name: meName, score: Math.round(profile.best * periodScale), me: true });
+
+      let usedLive = false;
       if (sb) {
         try {
-          const { data } = await sb.from("block_craft_leaderboard").select("username,best_score").order("best_score", { ascending: false }).limit(10);
-          if (data && data.length) {
-            rows = data.map(r => ({ name: r.username, score: r.best_score, me: r.username === meName }));
-            document.getElementById("lbSub").textContent = "Live leaderboard via Supabase.";
+          if (lbMode === 'all' && lbTab === 'all') {
+            const { data, error } = await sb.from("players").select("tg_id,username,best_score").order("best_score", { ascending: false }).limit(15);
+            if (!error && data && data.length) {
+              rows = data.map(r => ({ name: r.username, score: r.best_score, me: myId ? Number(r.tg_id) === Number(myId) : r.username === meName }));
+              usedLive = true;
+            }
+          } else {
+            let q = sb.from("scores").select("tg_id,username,score,mode,created_at").order("score", { ascending: false }).limit(50);
+            if (lbMode !== 'all') q = q.eq("mode", lbMode);
+            if (lbTab === 'weekly') {
+              const since = new Date(Date.now() - 7 * 86400000).toISOString();
+              q = q.gte("created_at", since);
+            }
+            const { data, error } = await q;
+            if (!error && data) {
+              const bestMap = new Map();
+              for (const r of data) {
+                const key = String(r.tg_id || r.username);
+                const prev = bestMap.get(key);
+                if (!prev || r.score > prev.score) {
+                  bestMap.set(key, { name: r.username, score: r.score, me: myId ? Number(r.tg_id) === Number(myId) : r.username === meName });
+                }
+              }
+              rows = Array.from(bestMap.values());
+              if (profile.best > 0 && !rows.some(r => r.me)) {
+                rows.push({ name: meName, score: profile.best, me: true });
+              }
+              usedLive = true;
+            }
           }
         } catch (e) {}
       }
+
+      const modeLabel = lbMode === 'all' ? 'All Modes' : lbMode === 'rush' ? '90s Rush' : lbMode.charAt(0).toUpperCase() + lbMode.slice(1);
+      const tabLabel = lbTab === 'weekly' ? 'Weekly (7d)' : 'All-Time';
+      subEl.textContent = usedLive
+        ? `Live Supabase • ${tabLabel} • ${modeLabel}`
+        : `Preview ranks (no Supabase scores yet) • ${tabLabel} • ${modeLabel}`;
+
       rows.sort((a, b) => b.score - a.score);
+      rows = rows.slice(0, 10);
       const av = n => `<span class="av">${String(n || "?")[0].toUpperCase()}</span>`;
       const pod = [1, 0, 2].filter(i => rows[i]).map(i => { const r = rows[i]; return `<div class="pod p${i + 1} ${r.me ? "me" : ""}">${av(r.name)}<em>${r.name}</em><b>${Number(r.score).toLocaleString()}</b><div class="pl">${i + 1}</div></div>`; }).join("");
-      list.innerHTML = `<div class="podium">${pod}</div>` + rows.slice(3).map((r, i) => `<div class="lb-row ${r.me ? "me" : ""}"><span class="lb-rank">#${i + 4}</span>${av(r.name)}<span style="flex:1">${r.name}</span><span>${Number(r.score).toLocaleString()}</span></div>`).join("");
+      const rest = rows.slice(3).map((r, i) => `<div class="lb-row ${r.me ? "me" : ""}"><span class="lb-rank">#${i + 4}</span>${av(r.name)}<span style="flex:1">${r.name}</span><span>${Number(r.score).toLocaleString()}</span></div>`).join("");
+      list.innerHTML = rows.length ? `<div class="podium">${pod}</div>` + rest : `<p class="sub">No scores recorded for ${tabLabel} • ${modeLabel} yet.</p>`;
     }
 
     document.getElementById("musicBtn").onclick = () => { sound.setMusicMuted(!sound.musicMuted); syncToggleButtons(); };
