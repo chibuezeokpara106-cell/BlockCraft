@@ -1259,23 +1259,34 @@ canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:
       rows.push({ name: meName, score: Math.round(profile.best * periodScale), me: true });
 
       let usedLive = false;
+      let errMsg = "";
       if (sb) {
         try {
-          if (lbMode === 'all' && lbTab === 'all') {
-            const { data, error } = await sb.from("players").select("tg_id,username,best_score").order("best_score", { ascending: false }).limit(15);
-            if (!error && data && data.length) {
-              rows = data.map(r => ({ name: r.username, score: r.best_score, me: myId ? Number(r.tg_id) === Number(myId) : r.username === meName }));
+          if (lbTab === 'all' && (lbMode === 'all' || lbMode === 'zen' || lbMode === 'daily' || lbMode === 'rush')) {
+            const col = lbMode === 'all' ? 'best_score' : `best_${lbMode}`;
+            const { data, error } = await sb.from("players").select(`tg_id,username,${col}`).order(col, { ascending: false }).limit(15);
+            if (error) {
+              errMsg = error.message;
+            } else if (data) {
+              rows = data
+                .filter(r => Number(r[col] || 0) > 0)
+                .map(r => ({ name: r.username, score: Number(r[col] || 0), me: myId ? Number(r.tg_id) === Number(myId) : r.username === meName }));
+              if (profile.best > 0 && !rows.some(r => r.me)) {
+                rows.push({ name: meName, score: profile.best, me: true });
+              }
               usedLive = true;
             }
           } else {
-            let q = sb.from("scores").select("tg_id,username,score,mode,created_at").order("score", { ascending: false }).limit(50);
+            let q = sb.from("scores").select("tg_id,username,score,mode,created_at").order("score", { ascending: false }).limit(100);
             if (lbMode !== 'all') q = q.eq("mode", lbMode);
             if (lbTab === 'weekly') {
               const since = new Date(Date.now() - 7 * 86400000).toISOString();
               q = q.gte("created_at", since);
             }
             const { data, error } = await q;
-            if (!error && data) {
+            if (error) {
+              errMsg = error.message;
+            } else if (data) {
               const bestMap = new Map();
               for (const r of data) {
                 const key = String(r.tg_id || r.username);
@@ -1291,14 +1302,18 @@ canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:
               usedLive = true;
             }
           }
-        } catch (e) {}
+        } catch (e) {
+          errMsg = (e && e.message) || "Query failed";
+        }
       }
 
       const modeLabel = lbMode === 'all' ? 'All Modes' : lbMode === 'rush' ? '90s Rush' : lbMode.charAt(0).toUpperCase() + lbMode.slice(1);
       const tabLabel = lbTab === 'weekly' ? 'Weekly (7d)' : 'All-Time';
       subEl.textContent = usedLive
         ? `Live Supabase • ${tabLabel} • ${modeLabel}`
-        : `Preview ranks (no Supabase scores yet) • ${tabLabel} • ${modeLabel}`;
+        : errMsg
+          ? `Supabase blocked/error (${errMsg}) • ${tabLabel} • ${modeLabel}`
+          : `Preview ranks (no Supabase scores yet) • ${tabLabel} • ${modeLabel}`;
 
       rows.sort((a, b) => b.score - a.score);
       rows = rows.slice(0, 10);
