@@ -436,6 +436,7 @@ canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:
     }
 
     let sb = null;
+    let maintenanceActive = false;
     if (window.supabase && CONFIG.SUPABASE_URL && CONFIG.SUPABASE_ANON_KEY) {
       try { sb = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY); } catch (e) {}
     }
@@ -1023,6 +1024,10 @@ canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:
     }
 
     function startFreshGame(newMode = game.mode) {
+      if (maintenanceActive && !isAdminUser()) {
+        document.getElementById("maintenanceOverlay").classList.add("open");
+        return;
+      }
       game.mode = newMode;
       setModeRng(newMode);
       game.rushLeft = 90;
@@ -1129,7 +1134,10 @@ canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:
     }
 
     function closeAllModals() {
-      document.querySelectorAll(".modal-backdrop").forEach(m => m.classList.remove("open"));
+      document.querySelectorAll(".modal-backdrop").forEach(m => {
+        if (m.id === "maintenanceOverlay" && maintenanceActive && !isAdminUser()) return;
+        m.classList.remove("open");
+      });
       if (typeof scoreCardPausedLoop !== "undefined" && scoreCardPausedLoop) {
         scoreCardPausedLoop = false;
         setGameLoopPaused(false);
@@ -1859,9 +1867,18 @@ canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:
       closeAllModals(); homeEl.classList.remove("hide");
     }
     document.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => { homeMode = b.dataset.mode; document.querySelectorAll("[data-mode]").forEach(x => x.classList.toggle("sel", x === b)); sound.init(); sound.onPickup(); });
-    document.getElementById("playBtn").onclick = () => { sound.init(); startFreshGame(homeMode); homeEl.classList.add("hide"); sound.onNewBest(); };
+    document.getElementById("playBtn").onclick = () => {
+      if (maintenanceActive && !isAdminUser()) { document.getElementById("maintenanceOverlay").classList.add("open"); return; }
+      sound.init(); startFreshGame(homeMode); homeEl.classList.add("hide"); sound.onNewBest();
+    };
     document.getElementById("menuHomeBtn").onclick = showHome;
-    document.querySelectorAll(".modal-backdrop").forEach(m => m.addEventListener("pointerdown", e => { if (e.target === m && m.id !== "adSimModal" && m.id !== "gameOverModal") m.classList.remove("open"); }));
+    document.querySelectorAll(".modal-backdrop").forEach(m => m.addEventListener("pointerdown", e => {
+      if (m.id === "maintenanceOverlay" && maintenanceActive && !isAdminUser()) { e.preventDefault(); e.stopPropagation(); m.classList.add("open"); return; }
+      if (e.target === m && m.id !== "adSimModal" && m.id !== "gameOverModal" && m.id !== "maintenanceOverlay") m.classList.remove("open");
+    }));
+    document.getElementById("maintenanceOverlay").addEventListener("click", e => {
+      if (maintenanceActive && !isAdminUser()) { e.preventDefault(); e.stopPropagation(); document.getElementById("maintenanceOverlay").classList.add("open"); }
+    });
     document.getElementById("newMatchActionBtn").addEventListener("click", () => { document.getElementById("gameOverModal").classList.remove("open"); });
 
 
@@ -1889,7 +1906,8 @@ canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:
       try {
         const result = await callBlockCraftApi("get_maintenance");
         const maintenance = result.maintenance;
-        if (maintenance && maintenance.enabled && !isAdminUser()) {
+        maintenanceActive = Boolean(maintenance && maintenance.enabled);
+        if (maintenanceActive && !isAdminUser()) {
           document.getElementById("maintMsgTxt").textContent = maintenance.message || "Under maintenance — we will be right back!";
           document.getElementById("maintenanceOverlay").classList.add("open");
         }
