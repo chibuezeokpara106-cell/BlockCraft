@@ -291,14 +291,12 @@ canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:
   <div class="modal-backdrop" id="boardModal">
     <div class="modal-panel">
       <h2>Leaderboard</h2>
-      <p class="sub" id="lbSub">Syncs with Supabase when configured.</p>
       <div class="tab-row">
         <button class="tab-btn active" data-lb-tab="weekly">Weekly</button>
         <button class="tab-btn" data-lb-tab="all">All-Time</button>
       </div>
       <div class="tab-row" style="margin-top:-6px">
-        <button class="tab-btn active" data-lb-mode="all">All</button>
-        <button class="tab-btn" data-lb-mode="zen">Zen</button>
+        <button class="tab-btn active" data-lb-mode="zen">Zen</button>
         <button class="tab-btn" data-lb-mode="daily">Daily</button>
         <button class="tab-btn" data-lb-mode="rush">Rush</button>
       </div>
@@ -1238,7 +1236,7 @@ canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:
       });
     }
 
-    let lbTab = 'weekly', lbMode = 'all';
+    let lbTab = 'weekly', lbMode = 'zen';
     document.querySelectorAll('[data-lb-mode]').forEach(b => b.onclick = () => {
       document.querySelectorAll('[data-lb-mode]').forEach(x => x.classList.remove('active'));
       b.classList.add('active');
@@ -1247,18 +1245,16 @@ canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:
     });
     async function renderLeaderboard() {
       const list = document.getElementById("lbList");
-      const subEl = document.getElementById("lbSub");
       const meName = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && (tg.initDataUnsafe.user.first_name || tg.initDataUnsafe.user.username)) || "You";
       const myId = getMyTgId();
 
       const fallbackByMode = {
-        all:   [{ name: "Chikamso", score: 3420 }, { name: "Emeka", score: 2890 }, { name: "Kemi", score: 1420 }, { name: "David", score: 980 }],
         zen:   [{ name: "Chikamso", score: 3100 }, { name: "Emeka", score: 2450 }, { name: "Kemi", score: 1210 }, { name: "David", score: 740 }],
         daily: [{ name: "Emeka", score: 2180 }, { name: "Chikamso", score: 1940 }, { name: "Kemi", score: 960 }, { name: "David", score: 620 }],
         rush:  [{ name: "Chikamso", score: 2650 }, { name: "David", score: 2110 }, { name: "Emeka", score: 1680 }, { name: "Kemi", score: 890 }]
       };
       const periodScale = lbTab === 'weekly' ? 0.85 : 1;
-      let rows = (fallbackByMode[lbMode] || fallbackByMode.all).map(r => ({
+      let rows = (fallbackByMode[lbMode] || fallbackByMode.zen).map(r => ({
         name: r.name,
         score: Math.round(r.score * periodScale)
       }));
@@ -1268,8 +1264,8 @@ canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:
       let errMsg = "";
       if (sb) {
         try {
-          if (lbTab === 'all' && (lbMode === 'all' || lbMode === 'zen' || lbMode === 'daily' || lbMode === 'rush')) {
-            const col = lbMode === 'all' ? 'best_score' : `best_${lbMode}`;
+          if (lbTab === 'all') {
+            const col = `best_${lbMode}`;
             const { data, error } = await sb.from("players").select(`tg_id,username,${col}`).order(col, { ascending: false }).limit(15);
             if (error) {
               errMsg = error.message;
@@ -1284,7 +1280,7 @@ canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:
             }
           } else {
             let q = sb.from("scores").select("tg_id,username,score,mode,created_at").order("score", { ascending: false }).limit(100);
-            if (lbMode !== 'all') q = q.eq("mode", lbMode);
+            q = q.eq("mode", lbMode);
             if (lbTab === 'weekly') {
               const since = new Date(Date.now() - 7 * 86400000).toISOString();
               q = q.gte("created_at", since);
@@ -1313,13 +1309,8 @@ canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:
         }
       }
 
-      const modeLabel = lbMode === 'all' ? 'All Modes' : lbMode === 'rush' ? '90s Rush' : lbMode.charAt(0).toUpperCase() + lbMode.slice(1);
+      const modeLabel = lbMode === 'rush' ? '90s Rush' : lbMode.charAt(0).toUpperCase() + lbMode.slice(1);
       const tabLabel = lbTab === 'weekly' ? 'Weekly (7d)' : 'All-Time';
-      subEl.textContent = usedLive
-        ? `Live Supabase • ${tabLabel} • ${modeLabel}`
-        : errMsg
-          ? `Supabase blocked/error (${errMsg}) • ${tabLabel} • ${modeLabel}`
-          : `Preview ranks (no Supabase scores yet) • ${tabLabel} • ${modeLabel}`;
 
       rows.sort((a, b) => b.score - a.score);
       rows = rows.slice(0, 10);
