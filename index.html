@@ -291,12 +291,14 @@ canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:
   <div class="modal-backdrop" id="boardModal">
     <div class="modal-panel">
       <h2>Leaderboard</h2>
+      <p class="sub" id="lbSub">Syncs with Supabase when configured.</p>
       <div class="tab-row">
         <button class="tab-btn active" data-lb-tab="weekly">Weekly</button>
         <button class="tab-btn" data-lb-tab="all">All-Time</button>
       </div>
       <div class="tab-row" style="margin-top:-6px">
-        <button class="tab-btn active" data-lb-mode="zen">Zen</button>
+        <button class="tab-btn active" data-lb-mode="all">All</button>
+        <button class="tab-btn" data-lb-mode="zen">Zen</button>
         <button class="tab-btn" data-lb-mode="daily">Daily</button>
         <button class="tab-btn" data-lb-mode="rush">Rush</button>
       </div>
@@ -436,6 +438,25 @@ canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:
     let sb = null;
     if (window.supabase && CONFIG.SUPABASE_URL && CONFIG.SUPABASE_ANON_KEY) {
       try { sb = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY); } catch (e) {}
+    }
+
+    // All trusted player/admin operations go through the Telegram-authenticated Edge Function.
+    async function callBlockCraftApi(action, payload = {}) {
+      if (!sb) throw new Error("Supabase is not connected");
+      const initData = tg && typeof tg.initData === "string" ? tg.initData : "";
+      if (!initData) throw new Error("Open Block Craft from Telegram to continue");
+      const { data, error } = await sb.functions.invoke("block-craft-api", {
+        body: { action, initData, ...payload }
+      });
+      if (error) {
+        let message = error.message || "Request failed";
+        if (error.context && typeof error.context.json === "function") {
+          try { const body = await error.context.json(); if (body && body.error) message = body.error; } catch (e) {}
+        }
+        throw new Error(message);
+      }
+      if (!data || data.success !== true) throw new Error((data && data.error) || "Request was not accepted");
+      return data;
     }
 
     const STAR_SVG = '<svg class="ico-sm" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>';
@@ -1025,15 +1046,12 @@ canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:
     }
 
     async function syncScoreToSupabase(score) {
-      if (!sb || !tg || !tg.initDataUnsafe || !tg.initDataUnsafe.user) return;
+      if (!sb || !tg || !tg.initData) return;
       try {
-        await sb.rpc("submit_block_craft_score", {
-          p_tg_id: tg.initDataUnsafe.user.id,
-          p_username: tg.initDataUnsafe.user.username || tg.initDataUnsafe.user.first_name || "Player",
-          p_score: score,
-          p_mode: game.mode
-        });
-      } catch (e) {}
+        await callBlockCraftApi("submit_score", { score, mode: game.mode });
+      } catch (e) {
+        console.warn("Block Craft score sync failed:", e.message);
+      }
     }
 
     function triggerAd(label, onComplete) {
@@ -1236,7 +1254,7 @@ canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:
       });
     }
 
-    let lbTab = 'weekly', lbMode = 'zen';
+    let lbTab = 'weekly', lbMode = 'all';
     document.querySelectorAll('[data-lb-mode]').forEach(b => b.onclick = () => {
       document.querySelectorAll('[data-lb-mode]').forEach(x => x.classList.remove('active'));
       b.classList.add('active');
@@ -1245,16 +1263,18 @@ canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:
     });
     async function renderLeaderboard() {
       const list = document.getElementById("lbList");
+      const subEl = document.getElementById("lbSub");
       const meName = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && (tg.initDataUnsafe.user.first_name || tg.initDataUnsafe.user.username)) || "You";
       const myId = getMyTgId();
 
       const fallbackByMode = {
+        all:   [{ name: "Chikamso", score: 3420 }, { name: "Emeka", score: 2890 }, { name: "Kemi", score: 1420 }, { name: "David", score: 980 }],
         zen:   [{ name: "Chikamso", score: 3100 }, { name: "Emeka", score: 2450 }, { name: "Kemi", score: 1210 }, { name: "David", score: 740 }],
         daily: [{ name: "Emeka", score: 2180 }, { name: "Chikamso", score: 1940 }, { name: "Kemi", score: 960 }, { name: "David", score: 620 }],
         rush:  [{ name: "Chikamso", score: 2650 }, { name: "David", score: 2110 }, { name: "Emeka", score: 1680 }, { name: "Kemi", score: 890 }]
       };
       const periodScale = lbTab === 'weekly' ? 0.85 : 1;
-      let rows = (fallbackByMode[lbMode] || fallbackByMode.zen).map(r => ({
+      let rows = (fallbackByMode[lbMode] || fallbackByMode.all).map(r => ({
         name: r.name,
         score: Math.round(r.score * periodScale)
       }));
@@ -1264,8 +1284,8 @@ canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:
       let errMsg = "";
       if (sb) {
         try {
-          if (lbTab === 'all') {
-            const col = `best_${lbMode}`;
+          if (lbTab === 'all' && (lbMode === 'all' || lbMode === 'zen' || lbMode === 'daily' || lbMode === 'rush')) {
+            const col = lbMode === 'all' ? 'best_score' : `best_${lbMode}`;
             const { data, error } = await sb.from("players").select(`tg_id,username,${col}`).order(col, { ascending: false }).limit(15);
             if (error) {
               errMsg = error.message;
@@ -1280,7 +1300,7 @@ canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:
             }
           } else {
             let q = sb.from("scores").select("tg_id,username,score,mode,created_at").order("score", { ascending: false }).limit(100);
-            q = q.eq("mode", lbMode);
+            if (lbMode !== 'all') q = q.eq("mode", lbMode);
             if (lbTab === 'weekly') {
               const since = new Date(Date.now() - 7 * 86400000).toISOString();
               q = q.gte("created_at", since);
@@ -1309,8 +1329,13 @@ canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:
         }
       }
 
-      const modeLabel = lbMode === 'rush' ? '90s Rush' : lbMode.charAt(0).toUpperCase() + lbMode.slice(1);
+      const modeLabel = lbMode === 'all' ? 'All Modes' : lbMode === 'rush' ? '90s Rush' : lbMode.charAt(0).toUpperCase() + lbMode.slice(1);
       const tabLabel = lbTab === 'weekly' ? 'Weekly (7d)' : 'All-Time';
+      subEl.textContent = usedLive
+        ? `Live Supabase • ${tabLabel} • ${modeLabel}`
+        : errMsg
+          ? `Supabase blocked/error (${errMsg}) • ${tabLabel} • ${modeLabel}`
+          : `Preview ranks (no Supabase scores yet) • ${tabLabel} • ${modeLabel}`;
 
       rows.sort((a, b) => b.score - a.score);
       rows = rows.slice(0, 10);
@@ -1846,41 +1871,45 @@ canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:
         document.getElementById("menuAdminBtn").style.display = "flex";
       }
       if (!sb) return;
-      const uid = getMyTgId();
-      if (uid) {
-        const uname = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && (tg.initDataUnsafe.user.username || tg.initDataUnsafe.user.first_name)) || "Player";
-        const sp = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || "";
-        const refId = sp.startsWith("ref_") ? parseInt(sp.replace("ref_", ""), 10) : null;
-        try {
-          const { data } = await sb.rpc("register_player", { p_tg_id: uid, p_username: uname, p_ref_id: refId || null });
-          if (data && data.player && typeof data.player.points === "number") {
-            profile.points = Math.max(profile.points, data.player.points);
-            saveProfile();
-            updateUI();
-          }
-        } catch (e) {}
+      if (!tg || !tg.initData) {
+        console.warn("Block Craft backend requires an authenticated Telegram Mini App session.");
+        return;
       }
       try {
-        const { data } = await sb.from("app_config").select("value").eq("key", "maintenance").single();
-        if (data && data.value && data.value.enabled && !isAdminUser()) {
-          document.getElementById("maintMsgTxt").textContent = data.value.message || "Under maintenance — we will be right back!";
+        const result = await callBlockCraftApi("register");
+        const player = result.player;
+        if (player && typeof player.points === "number") {
+          profile.points = Math.max(profile.points, player.points);
+          saveProfile();
+          updateUI();
+        }
+      } catch (e) {
+        console.warn("Player registration failed:", e.message);
+      }
+      try {
+        const result = await callBlockCraftApi("get_maintenance");
+        const maintenance = result.maintenance;
+        if (maintenance && maintenance.enabled && !isAdminUser()) {
+          document.getElementById("maintMsgTxt").textContent = maintenance.message || "Under maintenance — we will be right back!";
           document.getElementById("maintenanceOverlay").classList.add("open");
         }
-      } catch (e) {}
+      } catch (e) {
+        console.warn("Maintenance status could not be loaded:", e.message);
+      }
     }
 
     async function loadAdminStats() {
-      if (!sb || !isAdminUser()) return showToast("Connect Supabase & set ADMIN_TG_ID");
+      if (!sb || !isAdminUser()) return showToast("Admin access required");
       try {
-        const { data, error } = await sb.rpc("admin_get_stats", { p_admin_id: getMyTgId() });
-        if (error) return showToast("Admin error: " + error.message);
+        const result = await callBlockCraftApi("admin_stats");
+        const data = result.stats || {};
         document.getElementById("admTotalPlayers").textContent = data.total_players ?? 0;
         document.getElementById("admNew24h").textContent = data.new_24h ?? 0;
         document.getElementById("admActive24h").textContent = data.active_24h ?? 0;
         if (data.maintenance && data.maintenance.message) {
           document.getElementById("admMaintMsg").value = data.maintenance.message;
         }
-      } catch (e) { showToast("Failed to load stats"); }
+      } catch (e) { showToast("Admin error: " + e.message); }
     }
 
     document.getElementById("menuAdminBtn").onclick = () => {
@@ -1894,26 +1923,24 @@ canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:
       const delta = parseInt(document.getElementById("admDelta").value, 10);
       if (!target || isNaN(delta)) return showToast("Enter valid ID and points");
       try {
-        const { data, error } = await sb.rpc("admin_adjust_points", { p_admin_id: getMyTgId(), p_target_tg_id: target, p_delta: delta });
-        if (error) return showToast(error.message);
-        showToast("Updated! New balance: " + data.points);
-      } catch (e) { showToast("Update failed"); }
+        const result = await callBlockCraftApi("admin_adjust_points", { target_tg_id: target, delta });
+        const updated = result.result || {};
+        showToast("Updated! New balance: " + (updated.points ?? "saved"));
+      } catch (e) { showToast(e.message || "Update failed"); }
     };
     document.getElementById("admPauseBtn").onclick = async () => {
       const msg = document.getElementById("admMaintMsg").value.trim() || "Under maintenance — we will be right back!";
       try {
-        const { error } = await sb.rpc("admin_set_maintenance", { p_admin_id: getMyTgId(), p_enabled: true, p_message: msg });
-        if (error) return showToast(error.message);
+        await callBlockCraftApi("admin_set_maintenance", { enabled: true, message: msg });
         showToast("Game paused for players");
-      } catch (e) { showToast("Failed to pause"); }
+      } catch (e) { showToast(e.message || "Failed to pause"); }
     };
     document.getElementById("admResumeBtn").onclick = async () => {
       const msg = document.getElementById("admMaintMsg").value.trim() || "Under maintenance — we will be right back!";
       try {
-        const { error } = await sb.rpc("admin_set_maintenance", { p_admin_id: getMyTgId(), p_enabled: false, p_message: msg });
-        if (error) return showToast(error.message);
+        await callBlockCraftApi("admin_set_maintenance", { enabled: false, message: msg });
         showToast("Game resumed for everyone");
-      } catch (e) { showToast("Failed to resume"); }
+      } catch (e) { showToast(e.message || "Failed to resume"); }
     };
     initBackend();
 
