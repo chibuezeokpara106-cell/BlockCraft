@@ -297,8 +297,7 @@ canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:
         <button class="tab-btn" data-lb-tab="all">All-Time</button>
       </div>
       <div class="tab-row" style="margin-top:-6px">
-        <button class="tab-btn active" data-lb-mode="all">All</button>
-        <button class="tab-btn" data-lb-mode="zen">Zen</button>
+        <button class="tab-btn active" data-lb-mode="zen">Zen</button>
         <button class="tab-btn" data-lb-mode="daily">Daily</button>
         <button class="tab-btn" data-lb-mode="rush">Rush</button>
       </div>
@@ -355,7 +354,7 @@ canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:
 
 
   <!-- Maintenance Overlay (shown to non-admins when paused) -->
-  <div class="modal-backdrop" id="maintenanceOverlay" style="z-index:200;align-items:center;padding:24px;">
+  <div class="modal-backdrop" id="maintenanceOverlay" style="z-index:9999;align-items:center;padding:24px;touch-action:none;">
     <div class="modal-panel" style="border-radius:28px;border-bottom:1px solid rgba(190,175,255,.28);max-width:360px;">
       <h2 style="color:var(--gold)">UNDER MAINTENANCE</h2>
       <p class="sub" id="maintMsgTxt" style="margin-top:10px;font-size:15px;">We will be right back!</p>
@@ -437,6 +436,7 @@ canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:
 
     let sb = null;
     let maintenanceActive = false;
+    let maintenanceCheckPending = true;
     if (window.supabase && CONFIG.SUPABASE_URL && CONFIG.SUPABASE_ANON_KEY) {
       try { sb = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY); } catch (e) {}
     }
@@ -1024,7 +1024,7 @@ canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:
     }
 
     function startFreshGame(newMode = game.mode) {
-      if (maintenanceActive && !isAdminUser()) {
+      if ((maintenanceActive || maintenanceCheckPending) && !isAdminUser()) {
         document.getElementById("maintenanceOverlay").classList.add("open");
         return;
       }
@@ -1135,7 +1135,7 @@ canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:
 
     function closeAllModals() {
       document.querySelectorAll(".modal-backdrop").forEach(m => {
-        if (m.id === "maintenanceOverlay" && maintenanceActive && !isAdminUser()) return;
+        if (m.id === "maintenanceOverlay" && (maintenanceActive || maintenanceCheckPending) && !isAdminUser()) return;
         m.classList.remove("open");
       });
       if (typeof scoreCardPausedLoop !== "undefined" && scoreCardPausedLoop) {
@@ -1262,7 +1262,7 @@ canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:
       });
     }
 
-    let lbTab = 'weekly', lbMode = 'all';
+    let lbTab = 'weekly', lbMode = 'zen';
     document.querySelectorAll('[data-lb-mode]').forEach(b => b.onclick = () => {
       document.querySelectorAll('[data-lb-mode]').forEach(x => x.classList.remove('active'));
       b.classList.add('active');
@@ -1868,30 +1868,66 @@ canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:
     }
     document.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => { homeMode = b.dataset.mode; document.querySelectorAll("[data-mode]").forEach(x => x.classList.toggle("sel", x === b)); sound.init(); sound.onPickup(); });
     document.getElementById("playBtn").onclick = () => {
-      if (maintenanceActive && !isAdminUser()) { document.getElementById("maintenanceOverlay").classList.add("open"); return; }
+      if ((maintenanceActive || maintenanceCheckPending) && !isAdminUser()) { document.getElementById("maintenanceOverlay").classList.add("open"); return; }
       sound.init(); startFreshGame(homeMode); homeEl.classList.add("hide"); sound.onNewBest();
     };
     document.getElementById("menuHomeBtn").onclick = showHome;
     document.querySelectorAll(".modal-backdrop").forEach(m => m.addEventListener("pointerdown", e => {
-      if (m.id === "maintenanceOverlay" && maintenanceActive && !isAdminUser()) { e.preventDefault(); e.stopPropagation(); m.classList.add("open"); return; }
+      if (m.id === "maintenanceOverlay" && (maintenanceActive || maintenanceCheckPending) && !isAdminUser()) { e.preventDefault(); e.stopPropagation(); m.classList.add("open"); return; }
       if (e.target === m && m.id !== "adSimModal" && m.id !== "gameOverModal" && m.id !== "maintenanceOverlay") m.classList.remove("open");
     }));
     document.getElementById("maintenanceOverlay").addEventListener("click", e => {
-      if (maintenanceActive && !isAdminUser()) { e.preventDefault(); e.stopPropagation(); document.getElementById("maintenanceOverlay").classList.add("open"); }
+      if ((maintenanceActive || maintenanceCheckPending) && !isAdminUser()) { e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); document.getElementById("maintenanceOverlay").classList.add("open"); }
+    });
+    // Capture input before game controls can trigger sounds or actions during maintenance.
+    ["pointerdown", "pointerup", "touchstart", "touchend", "click", "keydown"].forEach(type => {
+      document.addEventListener(type, e => {
+        if ((maintenanceActive || maintenanceCheckPending) && !isAdminUser()) {
+          e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+          document.getElementById("maintenanceOverlay").classList.add("open");
+        }
+      }, true);
     });
     document.getElementById("newMatchActionBtn").addEventListener("click", () => { document.getElementById("gameOverModal").classList.remove("open"); });
 
 
     // ==================== ADMIN, REFERRALS & MAINTENANCE ====================
     async function initBackend() {
+      if (!isAdminUser()) {
+        document.getElementById("maintMsgTxt").textContent = "Checking game availability...";
+        document.getElementById("maintenanceOverlay").classList.add("open");
+      }
       if (isAdminUser()) {
         document.getElementById("menuAdminBtn").style.display = "flex";
       }
-      if (!sb) return;
+      if (!sb) { maintenanceCheckPending = false; return; }
       if (!tg || !tg.initData) {
+        maintenanceCheckPending = false;
+        document.getElementById("maintenanceOverlay").classList.remove("open");
         console.warn("Block Craft backend requires an authenticated Telegram Mini App session.");
         return;
       }
+      let maintenanceLoaded = false;
+      try {
+        const result = await callBlockCraftApi("get_maintenance");
+        const maintenance = result.maintenance;
+        maintenanceActive = Boolean(maintenance && maintenance.enabled);
+        maintenanceLoaded = true;
+        if (maintenanceActive && !isAdminUser()) {
+          maintenanceCheckPending = false;
+          document.getElementById("maintMsgTxt").textContent = maintenance.message || "Under maintenance — we will be right back!";
+          document.getElementById("maintenanceOverlay").classList.add("open");
+          return;
+        } else {
+          maintenanceCheckPending = false;
+          document.getElementById("maintenanceOverlay").classList.remove("open");
+        }
+      } catch (e) {
+        maintenanceCheckPending = false;
+        document.getElementById("maintenanceOverlay").classList.remove("open");
+        console.warn("Maintenance status could not be loaded:", e.message);
+      }
+      if (!maintenanceLoaded) return;
       try {
         const result = await callBlockCraftApi("register");
         const player = result.player;
@@ -1902,17 +1938,6 @@ canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:
         }
       } catch (e) {
         console.warn("Player registration failed:", e.message);
-      }
-      try {
-        const result = await callBlockCraftApi("get_maintenance");
-        const maintenance = result.maintenance;
-        maintenanceActive = Boolean(maintenance && maintenance.enabled);
-        if (maintenanceActive && !isAdminUser()) {
-          document.getElementById("maintMsgTxt").textContent = maintenance.message || "Under maintenance — we will be right back!";
-          document.getElementById("maintenanceOverlay").classList.add("open");
-        }
-      } catch (e) {
-        console.warn("Maintenance status could not be loaded:", e.message);
       }
     }
 
@@ -1941,7 +1966,7 @@ canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:
       const delta = parseInt(document.getElementById("admDelta").value, 10);
       if (!target || isNaN(delta)) return showToast("Enter valid ID and points");
       try {
-        const result = await callBlockCraftApi("admin_adjust_points", { target_tg_id: target, delta });
+        const result = await callBlockCraftApi("admin_adjust_points", { targetId: target, delta });
         const updated = result.result || {};
         showToast("Updated! New balance: " + (updated.points ?? "saved"));
       } catch (e) { showToast(e.message || "Update failed"); }
