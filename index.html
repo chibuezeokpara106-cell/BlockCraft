@@ -1025,7 +1025,7 @@ canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:
 
     function startFreshGame(newMode = game.mode) {
       if ((maintenanceActive || maintenanceCheckPending) && !isAdminUser()) {
-        document.getElementById("maintenanceOverlay").classList.add("open");
+        if (maintenanceActive) document.getElementById("maintenanceOverlay").classList.add("open");
         return;
       }
       game.mode = newMode;
@@ -1868,23 +1868,23 @@ canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:
     }
     document.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => { homeMode = b.dataset.mode; document.querySelectorAll("[data-mode]").forEach(x => x.classList.toggle("sel", x === b)); sound.init(); sound.onPickup(); });
     document.getElementById("playBtn").onclick = () => {
-      if ((maintenanceActive || maintenanceCheckPending) && !isAdminUser()) { document.getElementById("maintenanceOverlay").classList.add("open"); return; }
+      if ((maintenanceActive || maintenanceCheckPending) && !isAdminUser()) { if (maintenanceActive) document.getElementById("maintenanceOverlay").classList.add("open"); return; }
       sound.init(); startFreshGame(homeMode); homeEl.classList.add("hide"); sound.onNewBest();
     };
     document.getElementById("menuHomeBtn").onclick = showHome;
     document.querySelectorAll(".modal-backdrop").forEach(m => m.addEventListener("pointerdown", e => {
-      if (m.id === "maintenanceOverlay" && (maintenanceActive || maintenanceCheckPending) && !isAdminUser()) { e.preventDefault(); e.stopPropagation(); m.classList.add("open"); return; }
+      if (m.id === "maintenanceOverlay" && (maintenanceActive || maintenanceCheckPending) && !isAdminUser()) { e.preventDefault(); e.stopPropagation(); if (maintenanceActive) m.classList.add("open"); return; }
       if (e.target === m && m.id !== "adSimModal" && m.id !== "gameOverModal" && m.id !== "maintenanceOverlay") m.classList.remove("open");
     }));
     document.getElementById("maintenanceOverlay").addEventListener("click", e => {
-      if ((maintenanceActive || maintenanceCheckPending) && !isAdminUser()) { e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); document.getElementById("maintenanceOverlay").classList.add("open"); }
+      if ((maintenanceActive || maintenanceCheckPending) && !isAdminUser()) { e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); if (maintenanceActive) document.getElementById("maintenanceOverlay").classList.add("open"); }
     });
     // Capture input before game controls can trigger sounds or actions during maintenance.
     ["pointerdown", "pointerup", "touchstart", "touchend", "click", "keydown"].forEach(type => {
       document.addEventListener(type, e => {
         if ((maintenanceActive || maintenanceCheckPending) && !isAdminUser()) {
           e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
-          document.getElementById("maintenanceOverlay").classList.add("open");
+          if (maintenanceActive) document.getElementById("maintenanceOverlay").classList.add("open");
         }
       }, true);
     });
@@ -1893,10 +1893,6 @@ canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:
 
     // ==================== ADMIN, REFERRALS & MAINTENANCE ====================
     async function initBackend() {
-      if (!isAdminUser()) {
-        document.getElementById("maintMsgTxt").textContent = "Checking game availability...";
-        document.getElementById("maintenanceOverlay").classList.add("open");
-      }
       if (isAdminUser()) {
         document.getElementById("menuAdminBtn").style.display = "flex";
       }
