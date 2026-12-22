@@ -144,6 +144,8 @@ canvas#gameCanvas{display:block;width:100%;height:100%;touch-action:none}
 .mode-row button small{display:block;margin-top:3px;font-size:10.5px;color:var(--sub);font-weight:700}
 .mode-row button.sel{border-color:var(--violet);background:rgba(157,123,255,.25)}
 canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:fixed;bottom:84px;left:50%;transform:translateX(-50%) translateY(14px);padding:8px 16px;border-radius:99px;background:rgba(18,14,48,.94);border:1px solid rgba(190,175,255,.35);color:#fff;font-size:12px;font-weight:800;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:80;white-space:nowrap}.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}.ad-note{font-size:10px;color:var(--sub);margin-top:4px;font-weight:700}.badge-row{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0 12px}.badge-pill{padding:4px 10px;border-radius:99px;font-size:11px;font-weight:800;background:rgba(255,255,255,.07);border:1px solid var(--line);color:var(--sub)}.badge-pill.on{background:rgba(109,245,200,.14);border-color:var(--mint);color:var(--mint)}.chest-btn{width:100%;margin-bottom:10px;padding:11px 14px;border-radius:14px;border:1px solid rgba(255,207,90,.45);background:linear-gradient(135deg,rgba(255,207,90,.18),rgba(157,123,255,.16));color:var(--gold);font-size:13px;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}.chest-btn:disabled{opacity:.45}.event-pill{font-size:10px;font-weight:800;color:var(--mint);background:rgba(109,245,200,.1);border:1px solid rgba(109,245,200,.28);border-radius:99px;padding:2px 8px;margin-top:4px}body.reduce-motion *{animation:none!important;transition:none!important}@media (max-height:700px){.score-num{font-size:42px}.hm-logo h1{font-size:40px}.nav-btn{height:42px}}
+.lb-row,.pod{cursor:pointer}.lb-row:active,.pod:active{opacity:.75}
+.av{position:relative;overflow:hidden}.av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 </style>
 </head>
 <body>
@@ -306,6 +308,26 @@ canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:
     </div>
   </div>
 
+  <!-- Player Profile Modal -->
+  <div class="modal-backdrop" id="profileModal">
+    <div class="modal-panel">
+      <div class="av" id="pfAvatar" style="width:72px;height:72px;font-size:30px;margin:0 auto 8px">?</div>
+      <h2 id="pfName">Player</h2>
+      <p class="sub" id="pfSub"></p>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-label">Zen best</div><div class="stat-number" id="pfZen">-</div></div>
+        <div class="stat-card"><div class="stat-label">Daily best</div><div class="stat-number" id="pfDaily">-</div></div>
+        <div class="stat-card"><div class="stat-label">Rush best</div><div class="stat-number" id="pfRush">-</div></div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-label">Rank</div><div class="stat-number" id="pfRank">-</div></div>
+        <div class="stat-card"><div class="stat-label">Games</div><div class="stat-number" id="pfGames">-</div></div>
+        <div class="stat-card"><div class="stat-label">Invited</div><div class="stat-number" id="pfInvites">-</div></div>
+      </div>
+      <button class="btn-glass" data-close-modal="profileModal">Close</button>
+    </div>
+  </div>
+
   <!-- Stats & Modes Modal -->
   <div class="modal-backdrop" id="statsModal">
     <div class="modal-panel">
@@ -414,7 +436,7 @@ canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:
     const CONFIG = {
       ADSGRAM_BLOCK_ID: "YOUR_ADSGRAM_BLOCK_ID",
       SUPABASE_URL: "https://jligkkgvolegmznmcsbh.supabase.co",
-      SUPABASE_ANON_KEY: "sb_publishable_LK_fd96aJ0YOZnMHdSduCw_5rCp4F-k",
+      SUPABASE_ANON_KEY: "PASTE_YOUR_PUBLISHABLE_KEY_HERE", // <<< CHANGE: publishable key only (Project Settings > API)
       ADMIN_TG_ID: 5203775918, // Replace 0 with your numeric Telegram user ID from @userinfobot
       BOT_USERNAME: "BlockCraftGameBot", // Replace with your Telegram bot username (no @)
       GRID_SIZE: 8,
@@ -1028,7 +1050,7 @@ canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:
         if (maintenanceActive) document.getElementById("maintenanceOverlay").classList.add("open");
         return;
       }
-      game.mode = newMode;
+      game.mode = newMode; game._syncedScore = 0;
       setModeRng(newMode);
       game.rushLeft = 90;
       game.hammerMode = false;
@@ -1053,6 +1075,7 @@ canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:
     async function syncScoreToSupabase(score) {
       if (!sb || !tg || !tg.initData) return;
       try {
+        game._syncedScore = Math.max(game._syncedScore || 0, score);
         await callBlockCraftApi("submit_score", { score, mode: game.mode });
       } catch (e) {
         console.warn("Block Craft score sync failed:", e.message);
@@ -1269,6 +1292,7 @@ canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:
       lbMode = b.dataset.lbMode;
       renderLeaderboard();
     });
+    const photoById = {};
     async function renderLeaderboard() {
       const list = document.getElementById("lbList");
       const subEl = document.getElementById("lbSub");
@@ -1300,7 +1324,7 @@ canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:
             } else if (data) {
               rows = data
                 .filter(r => Number(r[col] || 0) > 0)
-                .map(r => ({ name: r.username, score: Number(r[col] || 0), me: myId ? Number(r.tg_id) === Number(myId) : r.username === meName }));
+                .map(r => ({ id: r.tg_id, name: r.username, score: Number(r[col] || 0), me: myId ? Number(r.tg_id) === Number(myId) : r.username === meName }));
               if (profile.best > 0 && !rows.some(r => r.me)) {
                 rows.push({ name: meName, score: profile.best, me: true });
               }
@@ -1322,7 +1346,7 @@ canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:
                 const key = String(r.tg_id || r.username);
                 const prev = bestMap.get(key);
                 if (!prev || r.score > prev.score) {
-                  bestMap.set(key, { name: r.username, score: r.score, me: myId ? Number(r.tg_id) === Number(myId) : r.username === meName });
+                  bestMap.set(key, { id: r.tg_id, name: r.username, score: r.score, me: myId ? Number(r.tg_id) === Number(myId) : r.username === meName });
                 }
               }
               rows = Array.from(bestMap.values());
@@ -1347,10 +1371,15 @@ canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:
 
       rows.sort((a, b) => b.score - a.score);
       rows = rows.slice(0, 10);
+      const photoIds = rows.map(r => Number(r.id)).filter(Boolean);
+      if (sb && photoIds.length) {
+        try { const { data: pd } = await sb.from("players").select("tg_id,photo_url").in("tg_id", photoIds); (pd || []).forEach(p => { if (p.photo_url) photoById[p.tg_id] = p.photo_url; }); } catch (e) {}
+      }
       const esc = t => String(t == null ? "" : t).replace(/[&<>"'`]/g, c => "&#" + c.charCodeAt(0) + ";");
-      const av = n => `<span class="av">${esc(String(n || "?")[0].toUpperCase())}</span>`;
-      const pod = [1, 0, 2].filter(i => rows[i]).map(i => { const r = rows[i]; return `<div class="pod p${i + 1} ${r.me ? "me" : ""}">${av(r.name)}<em>${esc(r.name)}</em><b>${Number(r.score).toLocaleString()}</b><div class="pl">${i + 1}</div></div>`; }).join("");
-      const rest = rows.slice(3).map((r, i) => `<div class="lb-row ${r.me ? "me" : ""}"><span class="lb-rank">#${i + 4}</span>${av(r.name)}<span style="flex:1">${esc(r.name)}</span><span>${Number(r.score).toLocaleString()}</span></div>`).join("");
+      const selfPhoto = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.photo_url) || "";
+      const av = (n, id, me) => { const u = photoById[id] || (me ? selfPhoto : ""); return `<span class="av">${esc(String(n || "?")[0].toUpperCase())}${u ? `<img src="${esc(u)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : ""}</span>`; };
+      const pod = [1, 0, 2].filter(i => rows[i]).map(i => { const r = rows[i]; return `<div class="pod p${i + 1} ${r.me ? "me" : ""}" data-id="${Number(r.id) || 0}">${av(r.name, r.id, r.me)}<em>${esc(r.name)}</em><b>${Number(r.score).toLocaleString()}</b><div class="pl">${i + 1}</div></div>`; }).join("");
+      const rest = rows.slice(3).map((r, i) => `<div class="lb-row ${r.me ? "me" : ""}" data-id="${Number(r.id) || 0}"><span class="lb-rank">#${i + 4}</span>${av(r.name, r.id, r.me)}<span style="flex:1">${esc(r.name)}</span><span>${Number(r.score).toLocaleString()}</span></div>`).join("");
       list.innerHTML = rows.length ? `<div class="podium">${pod}</div>` + rest : `<p class="sub">No scores recorded for ${tabLabel} • ${modeLabel} yet.</p>`;
     }
 
@@ -1892,6 +1921,58 @@ canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:
     document.getElementById("newMatchActionBtn").addEventListener("click", () => { document.getElementById("gameOverModal").classList.remove("open"); });
 
 
+    // ==================== POINTS SYNC + PLAYER PROFILES ====================
+    let pointsSyncTimer = null, lastSyncedPoints = null, pointsSyncBusy = false;
+    async function syncPointsNow(force) {
+      if (!sb || !tg || !tg.initData || maintenanceCheckPending || (maintenanceActive && !isAdminUser()) || pointsSyncBusy) return;
+      const pts = Math.max(0, Math.floor(Number(profile.points) || 0));
+      if (!force && pts === lastSyncedPoints) return;
+      pointsSyncBusy = true;
+      try {
+        const r = await callBlockCraftApi("sync_points", { points: pts });
+        lastSyncedPoints = pts;
+        const bonus = r.player ? Number(r.player.bonus) || 0 : 0;
+        if (bonus) {
+          profile.points = Math.max(0, profile.points + bonus);
+          saveProfile(); updateUI();
+          showToast((bonus > 0 ? "+" : "") + bonus + " bonus points!"); sound.onNewBest();
+        }
+      } catch (e) { console.warn("Points sync failed:", e.message); }
+      pointsSyncBusy = false;
+    }
+    function queuePointsSync(now) { clearTimeout(pointsSyncTimer); pointsSyncTimer = setTimeout(() => syncPointsNow(false), now ? 0 : 4000); }
+    const _saveProfileBase = saveProfile;
+    saveProfile = function () { _saveProfileBase(); queuePointsSync(false); };
+    setInterval(() => { if (!document.hidden) syncPointsNow(true); }, 60000);
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) { syncPointsNow(true); return; }
+      syncPointsNow(false);
+      if (!game.gameOver && game.score > (game._syncedScore || 0)) syncScoreToSupabase(game.score);
+    });
+
+    async function openProfile(id) {
+      if (!id) return showToast("Profile unavailable");
+      const $ = k => document.getElementById(k);
+      $("pfName").textContent = "Loading..."; $("pfSub").textContent = ""; $("pfAvatar").textContent = "?";
+      ["pfZen", "pfDaily", "pfRush", "pfRank", "pfGames", "pfInvites"].forEach(k => { $(k).textContent = "-"; });
+      $("profileModal").classList.add("open");
+      try {
+        const p = (await callBlockCraftApi("get_profile", { targetId: id })).profile;
+        const n = x => Number(x || 0).toLocaleString();
+        $("pfName").textContent = p.username;
+        $("pfAvatar").textContent = String(p.username || "?")[0].toUpperCase();
+        const pu = photoById[id] || (id === getMyTgId() && tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.photo_url) || "";
+        if (pu) { const im = document.createElement("img"); im.src = pu; im.referrerPolicy = "no-referrer"; im.onerror = () => im.remove(); $("pfAvatar").appendChild(im); }
+        $("pfSub").textContent = "Joined " + new Date(p.joined).toLocaleDateString(undefined, { month: "short", year: "numeric" }) + " \u2022 Best " + n(p.best_score);
+        $("pfZen").textContent = n(p.best_zen); $("pfDaily").textContent = n(p.best_daily); $("pfRush").textContent = n(p.best_rush);
+        $("pfRank").textContent = "#" + n(p.rank); $("pfGames").textContent = n(p.games_played); $("pfInvites").textContent = n(p.referral_count);
+      } catch (e) { $("profileModal").classList.remove("open"); showToast(e.message || "Could not load profile"); }
+    }
+    document.getElementById("lbList").addEventListener("click", e => {
+      const el = e.target.closest("[data-id]"); if (!el) return;
+      openProfile(Number(el.dataset.id) || (el.classList.contains("me") ? getMyTgId() : 0));
+    });
+
     // ==================== ADMIN, REFERRALS & MAINTENANCE ====================
     async function initBackend() {
       if (isAdminUser()) {
@@ -1928,11 +2009,13 @@ canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:
       try {
         const result = await callBlockCraftApi("register");
         const player = result.player;
-        if (player && typeof player.points === "number") {
-          profile.points = Math.max(profile.points, player.points);
-          saveProfile();
-          updateUI();
+        const regBonus = player ? Number(player.bonus) || 0 : 0;
+        if (regBonus) {
+          profile.points = Math.max(0, profile.points + regBonus);
+          saveProfile(); updateUI();
+          showToast((regBonus > 0 ? "+" : "") + regBonus + " bonus points!");
         }
+        queuePointsSync(true);
       } catch (e) {
         console.warn("Player registration failed:", e.message);
       }
@@ -1965,7 +2048,8 @@ canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:
       try {
         const result = await callBlockCraftApi("admin_adjust_points", { targetId: target, delta });
         const updated = result.result || {};
-        showToast("Updated! New balance: " + (updated.points ?? "saved"));
+        showToast("Sent! They get it next time the game syncs (balance ~" + (updated.points ?? "?") + ")");
+        if (target === getMyTgId()) { lastSyncedPoints = null; syncPointsNow(true); }
       } catch (e) { showToast(e.message || "Update failed"); }
     };
     document.getElementById("admPauseBtn").onclick = async () => {
