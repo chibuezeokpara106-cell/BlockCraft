@@ -146,6 +146,12 @@ canvas#gameCanvas{display:block;width:100%;height:100%;touch-action:none}
 canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:fixed;bottom:84px;left:50%;transform:translateX(-50%) translateY(14px);padding:8px 16px;border-radius:99px;background:rgba(18,14,48,.94);border:1px solid rgba(190,175,255,.35);color:#fff;font-size:12px;font-weight:800;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:80;white-space:nowrap}.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}.ad-note{font-size:10px;color:var(--sub);margin-top:4px;font-weight:700}.badge-row{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0 12px}.badge-pill{padding:4px 10px;border-radius:99px;font-size:11px;font-weight:800;background:rgba(255,255,255,.07);border:1px solid var(--line);color:var(--sub)}.badge-pill.on{background:rgba(109,245,200,.14);border-color:var(--mint);color:var(--mint)}.chest-btn{width:100%;margin-bottom:10px;padding:11px 14px;border-radius:14px;border:1px solid rgba(255,207,90,.45);background:linear-gradient(135deg,rgba(255,207,90,.18),rgba(157,123,255,.16));color:var(--gold);font-size:13px;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}.chest-btn:disabled{opacity:.45}.event-pill{font-size:10px;font-weight:800;color:var(--mint);background:rgba(109,245,200,.1);border:1px solid rgba(109,245,200,.28);border-radius:99px;padding:2px 8px;margin-top:4px}body.reduce-motion *{animation:none!important;transition:none!important}@media (max-height:700px){.score-num{font-size:42px}.hm-logo h1{font-size:40px}.nav-btn{height:42px}}
 .lb-row,.pod{cursor:pointer}.lb-row:active,.pod:active{opacity:.75}
 .av{position:relative;overflow:hidden}.av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hm-links{display:flex;justify-content:center;position:relative}.hm-links button{border:1px solid rgba(255,207,90,.45);background:rgba(255,207,90,.1);color:var(--gold);font-weight:900;font-size:14px;padding:9px 22px;border-radius:99px;cursor:pointer}
+.rw-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0 12px}.day{padding:9px 2px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid var(--line);text-align:center}.day small{display:block;font-size:10px;color:var(--sub);font-weight:800}.day b{font-size:16px;color:var(--gold)}.day.today{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset,0 0 16px rgba(255,207,90,.3)}.day.done{background:rgba(109,245,200,.12);border-color:var(--mint)}.day.done b{color:var(--mint)}
+.rw-h{font-size:13px;font-weight:900;color:var(--sub);text-align:left;margin:14px 0 8px}
+.chest{font-size:84px;line-height:1;margin:6px 0 10px;filter:drop-shadow(0 8px 24px rgba(255,207,90,.5))}.chest.shake{animation:cshake .55s ease-in-out 2}.chest.pop{animation:cpop .6s cubic-bezier(.2,1.6,.4,1)}
+@keyframes cshake{0%,100%{transform:rotate(0)}20%{transform:rotate(-12deg) scale(1.08)}40%{transform:rotate(12deg) scale(1.12)}60%{transform:rotate(-9deg)}80%{transform:rotate(9deg)}}
+@keyframes cpop{0%{transform:scale(.3) rotate(-30deg);opacity:0}100%{transform:scale(1) rotate(0);opacity:1}}
 </style>
 </head>
 <body>
@@ -153,12 +159,14 @@ canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:
   <div class="floaters"></div>
   <div class="hm-logo"><div class="brand-mark"><i></i><i></i><i></i><i></i></div><h1>BLOCK<span>CRAFT</span></h1><p>Place blocks. Clear lines. Chase combos.</p></div>
   <div class="hm-stats"><div><b id="hmBest">0</b>Best</div><div><b id="hmLv">1</b>Level</div><div><b id="hmStreak">1</b>Day streak</div></div>
+  <div class="event-pill" id="hmTitle"></div>
   <button class="play-btn" id="playBtn">PLAY</button>
   <div class="mode-row">
     <button data-mode="zen" class="sel">Zen<small>No timer</small></button>
     <button data-mode="daily">Daily<small>Same puzzle</small></button>
     <button data-mode="rush">Rush<small>90 seconds</small></button>
   </div>
+  <div class="hm-links"><button id="hmRewards" style="position:relative">Rewards<span class="nav-dot" id="rwDot" style="top:2px;right:-8px"></span></button></div>
 </div>
 <div id="app">
     <div class="top-bar">
@@ -328,6 +336,30 @@ canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:
     </div>
   </div>
 
+  <!-- Rewards Modal -->
+  <div class="modal-backdrop" id="rewardsModal">
+    <div class="modal-panel">
+      <h2>Rewards</h2>
+      <p class="sub" id="rwTitle"></p>
+      <div id="rwComeback"></div>
+      <div class="rw-grid" id="rwDays"></div>
+      <button class="btn-primary-green" id="rwClaimBtn">Claim</button>
+      <div class="rw-h">Milestones</div>
+      <div class="item-list" id="rwAch"></div>
+      <button class="btn-glass" data-close-modal="rewardsModal">Close</button>
+    </div>
+  </div>
+
+  <!-- Lucky Chest Modal -->
+  <div class="modal-backdrop" id="chestModal" style="align-items:center;padding:18px">
+    <div class="modal-panel" style="max-width:320px;border-radius:28px;border-bottom:1px solid rgba(190,175,255,.28)">
+      <div class="chest" id="chestBox">&#127873;</div>
+      <h2 id="chestTxt"></h2>
+      <p class="sub" id="chestSub"></p>
+      <button class="btn-primary-green" id="chestOkBtn" onclick="document.getElementById('chestModal').classList.remove('open')">Awesome</button>
+    </div>
+  </div>
+
   <!-- Stats & Modes Modal -->
   <div class="modal-backdrop" id="statsModal">
     <div class="modal-panel">
@@ -436,7 +468,7 @@ canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:
     const CONFIG = {
       ADSGRAM_BLOCK_ID: "YOUR_ADSGRAM_BLOCK_ID",
       SUPABASE_URL: "https://jligkkgvolegmznmcsbh.supabase.co",
-      SUPABASE_ANON_KEY: "sb_publishable_LK_fd96aJ0YOZnMHdSduCw_5rCp4F-k", // <<< CHANGE: publishable key only (Project Settings > API)
+      SUPABASE_ANON_KEY: "PASTE_YOUR_PUBLISHABLE_KEY_HERE", // <<< CHANGE: publishable key only (Project Settings > API)
       ADMIN_TG_ID: 5203775918, // Replace 0 with your numeric Telegram user ID from @userinfobot
       BOT_USERNAME: "BlockCraftGameBot", // Replace with your Telegram bot username (no @)
       GRID_SIZE: 8,
@@ -1973,6 +2005,94 @@ canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:
       openProfile(Number(el.dataset.id) || (el.classList.contains("me") ? getMyTgId() : 0));
     });
 
+    // ==================== REWARDS: daily board, comeback, milestones, titles, chest ====================
+    const DAY_REWARDS = [30, 40, 50, 75, 100, 150, 300];
+    const ACH = [
+      { id: "s1", t: "Score 1,000", goal: 1000, get: () => profile.best, r: 60 },
+      { id: "s2", t: "Score 5,000", goal: 5000, get: () => profile.best, r: 150 },
+      { id: "s3", t: "Score 20,000", goal: 20000, get: () => profile.best, r: 400 },
+      { id: "g1", t: "Play 10 games", goal: 10, get: () => profile.totalGames, r: 50 },
+      { id: "g2", t: "Play 100 games", goal: 100, get: () => profile.totalGames, r: 200 },
+      { id: "l1", t: "Clear 100 lines", goal: 100, get: () => profile.totalLines, r: 80 },
+      { id: "l2", t: "Clear 500 lines", goal: 500, get: () => profile.totalLines, r: 250 }
+    ];
+    const TITLES = ["Rookie", "Builder", "Architect", "Master", "Legend"];
+    const rw = profile.rw = Object.assign({ lastClaim: "", day: 0, lastSeen: "", comeback: 0, ach: {} }, profile.rw || {});
+    const DAY_MS = 86400000, yesterdayStr = () => new Date(Date.now() - DAY_MS).toISOString().slice(0, 10);
+    {
+      const away = rw.lastSeen ? Math.round((new Date(todayStr()) - new Date(rw.lastSeen)) / DAY_MS) : 0;
+      if (away >= 3 && !rw.comeback) rw.comeback = 100 + Math.min(away, 14) * 20;
+      rw.lastSeen = todayStr(); saveProfile();
+    }
+    const titleNow = () => { const n = ACH.filter(a => rw.ach[a.id]).length; return TITLES[n === 0 ? 0 : n < 3 ? 1 : n < 5 ? 2 : n < 7 ? 3 : 4]; };
+    const dailyReady = () => rw.lastClaim !== todayStr();
+    const nextDay = () => (rw.lastClaim === yesterdayStr() ? rw.day % 7 : 0) + 1;
+    const gain = n => { profile.points = Math.max(0, profile.points + n); saveProfile(); updateUI(); sound.onNewBest(); };
+    function refreshRwDot() {
+      const ready = dailyReady() || rw.comeback > 0 || ACH.some(a => !rw.ach[a.id] && a.get() >= a.goal);
+      document.getElementById("rwDot").classList.toggle("show", ready);
+      document.getElementById("hmTitle").textContent = titleNow();
+    }
+    function renderRewards() {
+      const $ = k => document.getElementById(k), cur = dailyReady() ? nextDay() : rw.day;
+      $("rwTitle").textContent = "Your title: " + titleNow();
+      $("rwDays").innerHTML = DAY_REWARDS.map((v, i) => { const d = i + 1, st = (d < cur || (d === cur && !dailyReady())) ? "done" : d === cur ? "today" : ""; return `<div class="day ${st}"><small>Day ${d}</small><b>${v}</b></div>`; }).join("");
+      const cb = $("rwClaimBtn"); cb.disabled = !dailyReady();
+      cb.textContent = dailyReady() ? "Claim day " + cur + " (+" + DAY_REWARDS[cur - 1] + ")" : "Come back tomorrow";
+      $("rwComeback").innerHTML = rw.comeback ? `<button class="chest-btn" id="rwCbBtn">Welcome back gift +${rw.comeback} pts</button>` : "";
+      if (rw.comeback) $("rwCbBtn").onclick = () => { const amt = rw.comeback; rw.comeback = 0; gain(amt); renderRewards(); refreshRwDot(); };
+      const list = $("rwAch"); list.innerHTML = "";
+      ACH.forEach(a => {
+        const v = Math.min(a.get(), a.goal), done = !!rw.ach[a.id], ok = !done && v >= a.goal;
+        const card = document.createElement("div"); card.className = "shop-card";
+        card.innerHTML = `<div class="shop-info" style="flex:1"><div class="shop-title">${a.t}</div><div class="shop-desc">${v.toLocaleString()} / ${a.goal.toLocaleString()} &bull; +${a.r} pts</div><div class="quest-bar"><div class="quest-fill" style="width:${(v / a.goal) * 100}%"></div></div></div>`;
+        const b = document.createElement("button"); b.className = "shop-action" + (done ? " equipped" : ok ? " claim" : ""); b.disabled = !ok;
+        b.textContent = done ? "Claimed" : ok ? "Claim" : "Locked";
+        b.onclick = () => { rw.ach[a.id] = 1; gain(a.r); renderRewards(); refreshRwDot(); };
+        card.appendChild(b); list.appendChild(card);
+      });
+    }
+    document.getElementById("rwClaimBtn").onclick = () => {
+      if (!dailyReady()) return;
+      const d = nextDay(); rw.day = d; rw.lastClaim = todayStr();
+      if (d === 7) { profile.inv.hammer += 1; profile.inv.undo += 1; }
+      gain(DAY_REWARDS[d - 1]); showToast("+" + DAY_REWARDS[d - 1] + " pts" + (d === 7 ? " + Hammer & Undo!" : ""));
+      renderRewards(); refreshRwDot();
+    };
+    document.getElementById("hmRewards").onclick = () => { renderRewards(); document.getElementById("rewardsModal").classList.add("open"); };
+    refreshRwDot();
+
+    let chestBusy = false;
+    document.getElementById("openChestBtn").onclick = () => {
+      if (chestBusy) return;
+      if (profile.points < 300) return showToast("Need 300 pts");
+      chestBusy = true; profile.points -= 300; saveProfile(); updateUI(); renderShop();
+      const prizes = [
+        [0.35, "\u23EA", "+2 Undo", () => { profile.inv.undo += 2; }],
+        [0.65, "\u{1F528}", "+2 Hammer", () => { profile.inv.hammer += 2; }],
+        [0.88, "\u{1F4B0}", "+450 pts", () => { profile.points += 450; }],
+        [0.97, "\u{1F48E}", "JACKPOT +1,000 pts", () => { profile.points += 1000; }],
+        [1.01, "\u{1F4A3}", "+2 Core Detonator", () => { profile.inv.bomb_3x3 += 2; }]
+      ];
+      const roll = Math.random(), pz = prizes.find(p => roll < p[0]), $ = k => document.getElementById(k), box = $("chestBox");
+      box.textContent = "\u{1F381}"; box.className = "chest shake"; $("chestTxt").textContent = "Opening..."; $("chestSub").textContent = "";
+      $("chestOkBtn").style.visibility = "hidden"; $("chestModal").classList.add("open"); sound.onPickup();
+      setTimeout(() => {
+        pz[3](); saveProfile(); box.textContent = pz[1]; box.className = "chest pop";
+        $("chestTxt").textContent = pz[2]; $("chestSub").textContent = pz[0] > 0.88 ? "Rare find!" : "Lucky Chest";
+        $("chestOkBtn").style.visibility = "visible"; sound.onNewBest(); updateUI(); renderShop(); chestBusy = false;
+      }, 1100);
+    };
+
+    const _showGameOverBase = showGameOver;
+    showGameOver = function () {
+      _showGameOverBase();
+      const nb = game.score > 0 && game.score >= profile.best, t = document.getElementById("goTitle");
+      t.style.color = nb ? "var(--gold)" : "";
+      if (nb) { t.textContent = "NEW BEST!"; document.getElementById("goDesc").textContent = "Personal record. Nice one!"; }
+      refreshRwDot();
+    };
+
     // ==================== ADMIN, REFERRALS & MAINTENANCE ====================
     async function initBackend() {
       if (isAdminUser()) {
@@ -2048,7 +2168,7 @@ canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:
       try {
         const result = await callBlockCraftApi("admin_adjust_points", { targetId: target, delta });
         const updated = result.result || {};
-        showToast("Sent! They get it next time the game syncs (balance ~" + (updated.points ?? "?") + ")");
+        showToast((delta > 0 ? "+" : "") + delta + " queued. Delivered when their game syncs (about a minute)");
         if (target === getMyTgId()) { lastSyncedPoints = null; syncPointsNow(true); }
       } catch (e) { showToast(e.message || "Update failed"); }
     };
