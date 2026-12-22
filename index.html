@@ -1347,9 +1347,10 @@ canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:
 
       rows.sort((a, b) => b.score - a.score);
       rows = rows.slice(0, 10);
-      const av = n => `<span class="av">${String(n || "?")[0].toUpperCase()}</span>`;
-      const pod = [1, 0, 2].filter(i => rows[i]).map(i => { const r = rows[i]; return `<div class="pod p${i + 1} ${r.me ? "me" : ""}">${av(r.name)}<em>${r.name}</em><b>${Number(r.score).toLocaleString()}</b><div class="pl">${i + 1}</div></div>`; }).join("");
-      const rest = rows.slice(3).map((r, i) => `<div class="lb-row ${r.me ? "me" : ""}"><span class="lb-rank">#${i + 4}</span>${av(r.name)}<span style="flex:1">${r.name}</span><span>${Number(r.score).toLocaleString()}</span></div>`).join("");
+      const esc = t => String(t == null ? "" : t).replace(/[&<>"'`]/g, c => "&#" + c.charCodeAt(0) + ";");
+      const av = n => `<span class="av">${esc(String(n || "?")[0].toUpperCase())}</span>`;
+      const pod = [1, 0, 2].filter(i => rows[i]).map(i => { const r = rows[i]; return `<div class="pod p${i + 1} ${r.me ? "me" : ""}">${av(r.name)}<em>${esc(r.name)}</em><b>${Number(r.score).toLocaleString()}</b><div class="pl">${i + 1}</div></div>`; }).join("");
+      const rest = rows.slice(3).map((r, i) => `<div class="lb-row ${r.me ? "me" : ""}"><span class="lb-rank">#${i + 4}</span>${av(r.name)}<span style="flex:1">${esc(r.name)}</span><span>${Number(r.score).toLocaleString()}</span></div>`).join("");
       list.innerHTML = rows.length ? `<div class="podium">${pod}</div>` + rest : `<p class="sub">No scores recorded for ${tabLabel} • ${modeLabel} yet.</p>`;
     }
 
