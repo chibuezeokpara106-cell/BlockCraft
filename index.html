@@ -152,6 +152,14 @@ canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:
 .chest{font-size:84px;line-height:1;margin:6px 0 10px;filter:drop-shadow(0 8px 24px rgba(255,207,90,.5))}.chest.shake{animation:cshake .55s ease-in-out 2}.chest.pop{animation:cpop .6s cubic-bezier(.2,1.6,.4,1)}
 @keyframes cshake{0%,100%{transform:rotate(0)}20%{transform:rotate(-12deg) scale(1.08)}40%{transform:rotate(12deg) scale(1.12)}60%{transform:rotate(-9deg)}80%{transform:rotate(9deg)}}
 @keyframes cpop{0%{transform:scale(.3) rotate(-30deg);opacity:0}100%{transform:scale(1) rotate(0);opacity:1}}
+.rwt{flex:1;padding:9px 2px;border-radius:11px;border:0;background:transparent;color:var(--sub);font-size:11.5px;font-weight:800;cursor:pointer}.rwt.active{background:linear-gradient(180deg,#8b6dff,#6847e6);color:#fff;box-shadow:0 3px 0 #3b2a8f}
+.mv{font-size:11px;font-weight:900;margin-left:5px}.mv.up{color:var(--mint)}.mv.down{color:var(--pink)}
+.pv-blocks i{background:linear-gradient(180deg,var(--l),var(--b) 50%);box-shadow:0 3px 0 var(--d)}
+.pv-blocks i.st-gem{background:conic-gradient(from 45deg,var(--l),var(--b),var(--d),var(--b),var(--l));clip-path:polygon(50% 0,100% 30%,100% 70%,50% 100%,0 70%,0 30%);box-shadow:none}
+.pv-blocks i.st-neon{background:#0c0a26;border:2px solid var(--l);box-shadow:0 0 10px var(--b),inset 0 0 6px var(--b)}
+.pv-blocks i.st-candy{border-radius:50%!important;background:radial-gradient(circle at 32% 28%,#fff 0 12%,var(--l) 14%,var(--b) 60%,var(--d));box-shadow:0 3px 0 var(--d)}
+.pv-blocks i.st-holo{background:linear-gradient(120deg,var(--b),rgba(255,255,255,.6) 30%,var(--l) 50%,rgba(255,255,255,.6) 70%,var(--b));background-size:200% 100%;animation:holo 2s linear infinite}
+@keyframes holo{to{background-position:-200% 0}}
 </style>
 </head>
 <body>
@@ -341,12 +349,31 @@ canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:
     <div class="modal-panel">
       <h2>Rewards</h2>
       <p class="sub" id="rwTitle"></p>
-      <div id="rwComeback"></div>
-      <div class="rw-grid" id="rwDays"></div>
-      <button class="btn-primary-green" id="rwClaimBtn">Claim</button>
-      <div class="rw-h">Milestones</div>
-      <div class="item-list" id="rwAch"></div>
-      <button class="btn-glass" data-close-modal="rewardsModal">Close</button>
+      <div class="tab-row">
+        <button class="rwt active" data-rwtab="daily">Daily</button><button class="rwt" data-rwtab="missions">Missions</button><button class="rwt" data-rwtab="season">Season</button><button class="rwt" data-rwtab="book">Collection</button>
+      </div>
+      <div data-rwpane="daily">
+        <div id="rwComeback"></div>
+        <div class="rw-grid" id="rwDays"></div>
+        <button class="btn-primary-green" id="rwClaimBtn">Claim</button>
+        <div class="rw-h">Milestones</div>
+        <div class="item-list" id="rwAch"></div>
+      </div>
+      <div data-rwpane="missions" style="display:none">
+        <div class="item-list" id="rwMissions"></div>
+        <button class="btn-glass" id="rwChallengeBtn">Challenge a friend</button>
+      </div>
+      <div data-rwpane="season" style="display:none">
+        <p class="sub" id="rwSeasonHead"></p>
+        <div class="quest-bar" style="margin:0 0 12px"><div class="quest-fill" id="rwSeasonBar"></div></div>
+        <div class="item-list" id="rwSeasonList"></div>
+        <button class="btn-primary-green" id="rwSeasonClaim">Claim all</button>
+      </div>
+      <div data-rwpane="book" style="display:none">
+        <p class="sub">Own more skins and packs to earn set bonuses.</p>
+        <div class="item-list" id="rwBook"></div>
+      </div>
+      <button class="btn-glass" style="margin-top:12px" data-close-modal="rewardsModal">Close</button>
     </div>
   </div>
 
@@ -628,6 +655,45 @@ canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:
       crimson:   { name: "Velvet Theater", desc: "Deep burgundy stage frame", price: 4200, a: "#5E2334", b: "#3A1420", c: "#210B12", well: "#471A27" }
     };
 
+    // ---- Premium block skins (each has its own tile shape and effects) ----
+    const SKIN_HUES = [["blue", 225], ["cyan", 185], ["green", 150], ["yellow", 45], ["orange", 20], ["red", 345], ["purple", 275]];
+    const mkPal = (sat, lb, ll, ld) => Object.fromEntries(SKIN_HUES.map(([k, h]) => [k, { base: `hsl(${h} ${sat}% ${lb}%)`, light: `hsl(${h} ${sat}% ${ll}%)`, dark: `hsl(${h} ${sat}% ${ld}%)` }]));
+    BLOCK_SKINS.crystal = { name: "Crystal Prism", desc: "Faceted gems that catch the light", price: 5200, style: "gem", palette: mkPal(70, 56, 80, 32) };
+    BLOCK_SKINS.neon = { name: "Neon Tube", desc: "Glowing light tubes on dark glass", price: 5800, style: "neon", palette: mkPal(100, 58, 74, 30) };
+    BLOCK_SKINS.candy = { name: "Gumdrop", desc: "Round glossy candy drops", price: 6400, style: "candy", palette: mkPal(85, 62, 82, 40) };
+    BLOCK_SKINS.holo = { name: "Holo Foil", desc: "Shimmer sweeps across your whole board", price: 7500, style: "holo", palette: mkPal(80, 56, 78, 34) };
+    function drawSpecialTile(sk, th, x, y, s) {
+      const cx = x + s / 2, cy = y + s / 2, ga = ctx.globalAlpha;
+      if (sk === "gem") {
+        ctx.save(); roundedBox(x, y, s, s, s * 0.2); ctx.clip();
+        const P = [[x, y], [x + s, y], [x + s, y + s], [x, y + s]], C = [th.light, th.base, th.dark, th.base];
+        for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(P[i][0], P[i][1]); ctx.lineTo(P[(i + 1) % 4][0], P[(i + 1) % 4][1]); ctx.closePath(); ctx.fillStyle = C[i]; ctx.fill(); }
+        ctx.restore();
+        ctx.fillStyle = "rgba(255,255,255,.9)"; ctx.beginPath();
+        ctx.moveTo(x + s * 0.27, y + s * 0.12); ctx.lineTo(x + s * 0.33, y + s * 0.26); ctx.lineTo(x + s * 0.27, y + s * 0.4); ctx.lineTo(x + s * 0.21, y + s * 0.26); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = "rgba(255,255,255,.35)"; ctx.lineWidth = 1; roundedBox(x + 0.5, y + 0.5, s - 1, s - 1, s * 0.2); ctx.stroke();
+      } else if (sk === "neon") {
+        roundedBox(x, y, s, s, s * 0.2); ctx.fillStyle = "#0b0a24"; ctx.fill();
+        ctx.globalAlpha = ga * 0.3; roundedBox(x + s * 0.14, y + s * 0.14, s * 0.72, s * 0.72, s * 0.12); ctx.fillStyle = th.base; ctx.fill(); ctx.globalAlpha = ga;
+        ctx.save(); ctx.shadowColor = th.base; ctx.shadowBlur = s * 0.4; ctx.strokeStyle = th.light; ctx.lineWidth = Math.max(1.5, s * 0.09);
+        roundedBox(x + s * 0.1, y + s * 0.1, s * 0.8, s * 0.8, s * 0.14); ctx.stroke(); ctx.restore();
+      } else if (sk === "candy") {
+        const rad = s * 0.47;
+        ctx.fillStyle = th.dark; ctx.beginPath(); ctx.arc(cx, cy + s * 0.05, rad, 0, 6.2832); ctx.fill();
+        const g = ctx.createRadialGradient(cx - s * 0.15, cy - s * 0.17, s * 0.04, cx, cy, rad);
+        g.addColorStop(0, th.light); g.addColorStop(0.6, th.base); g.addColorStop(1, th.dark);
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, rad, 0, 6.2832); ctx.fill();
+        ctx.fillStyle = "rgba(255,255,255,.8)"; ctx.beginPath(); ctx.ellipse(cx - s * 0.15, cy - s * 0.21, s * 0.11, s * 0.065, -0.6, 0, 6.2832); ctx.fill();
+      } else {
+        roundedBox(x, y, s, s, s * 0.16); ctx.fillStyle = th.dark; ctx.fill();
+        const f = ctx.createLinearGradient(x, y, x + s, y + s); f.addColorStop(0, th.light); f.addColorStop(0.5, th.base); f.addColorStop(1, th.dark);
+        roundedBox(x + 1, y + 1, s - 2, s - 2, s * 0.14); ctx.fillStyle = f; ctx.fill();
+        const sw = ((performance.now() / 1600) % 1) * (stage.w + s * 3) - s * 1.5;
+        const sh = ctx.createLinearGradient(sw - s, y, sw + s, y + s * 0.5);
+        sh.addColorStop(0, "rgba(255,255,255,0)"); sh.addColorStop(0.5, "rgba(255,255,255,.6)"); sh.addColorStop(1, "rgba(255,255,255,0)");
+        ctx.save(); roundedBox(x + 1, y + 1, s - 2, s - 2, s * 0.14); ctx.clip(); ctx.fillStyle = sh; ctx.fillRect(x, y, s, s); ctx.restore();
+      }
+    }
     const SOUND_PACKS = {
       bell:    { name: "Soft Chimes", desc: "Warm marimba & bell harmonics", price: 0 },
       kalimba: { name: "Wood Kalimba", desc: "Cozy thumb-piano resonance", price: 650 },
@@ -1082,7 +1148,7 @@ canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:
         if (maintenanceActive) document.getElementById("maintenanceOverlay").classList.add("open");
         return;
       }
-      game.mode = newMode; game._syncedScore = 0;
+      game.mode = newMode; game._syncedScore = 0; game._rwDone = false;
       setModeRng(newMode);
       game.rushLeft = 90;
       game.hammerMode = false;
@@ -1261,7 +1327,7 @@ canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:
       entries.forEach(([id, item]) => {
         const isOwned = !isB && owned.includes(id), isEq = !isB && profile[eqKey] === id;
         let prev = "";
-        if (tab === "blocks") prev = '<div class="pv-blocks">' + THEME_KEYS.slice(0, 4).concat(THEME_KEYS.slice(4)).map(k => { const p = item.palette[k]; return `<i style="background:linear-gradient(180deg,${p.light},${p.base} 50%);box-shadow:0 3px 0 ${p.dark}"></i>`; }).join("") + "</div>";
+        if (tab === "blocks") prev = '<div class="pv-blocks">' + THEME_KEYS.slice(0, 4).concat(THEME_KEYS.slice(4)).map(k => { const p = item.palette[k]; return `<i class="st-${item.style || "bevel"}" style="--l:${p.light};--b:${p.base};--d:${p.dark}"></i>`; }).join("") + "</div>";
         else if (tab === "boards") prev = `<div class="pv-board" style="background:linear-gradient(135deg,${item.a},${item.b} 55%,${item.c})">${('<i style="background:' + item.well + '"></i>').repeat(16)}</div>`;
         else if (tab === "sounds") prev = '<div class="pv-sound"><b></b><b></b><b></b><b></b><b></b></div><button class="try">&#9654; Try</button>';
         else prev = `<div class="pv-boost">${id === "undo" ? "&#8630;" : id === "hammer" ? "&#128296;" : id === "bomb_3x3" ? "3x3" : "+25s"}</div>`;
@@ -1658,6 +1724,12 @@ canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:
       const g = Math.max(1.2, size * 0.045), tx = x + g, ty = y + g, ts = size - g * 2;
       const r = Math.max(1.5, ts * 0.065), bevel = Math.max(2.2, ts * 0.13);
       ctx.save(); ctx.globalAlpha = alpha;
+      const _sk = (BLOCK_SKINS[profile.equippedBlock] || BLOCK_SKINS.classic).style;
+      if (_sk === "gem" || _sk === "neon" || _sk === "candy" || _sk === "holo") {
+        drawSpecialTile(_sk, th, tx, ty, ts);
+        if (item) drawCollectible(tx + ts / 2, ty + ts / 2, ts * 0.62, item, alpha);
+        ctx.restore(); return;
+      }
       roundedBox(tx, ty, ts, ts, r); ctx.fillStyle = th.dark; ctx.fill();
       const face = ctx.createLinearGradient(tx, ty, tx + ts, ty + ts);
       face.addColorStop(0, th.light); face.addColorStop(0.35, th.base); face.addColorStop(1, th.dark);
@@ -2092,6 +2164,149 @@ canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:
       if (nb) { t.textContent = "NEW BEST!"; document.getElementById("goDesc").textContent = "Personal record. Nice one!"; }
       refreshRwDot();
     };
+
+    // ==================== MISSIONS, SEASON, COLLECTION, LEAGUE, CHALLENGES, WINNERS ====================
+    function rowCard(t, sub, pct, st, label, fn) {
+      const c = document.createElement("div"); c.className = "shop-card";
+      c.innerHTML = `<div class="shop-info" style="flex:1"><div class="shop-title">${t}</div><div class="shop-desc">${sub}</div>${pct == null ? "" : `<div class="quest-bar"><div class="quest-fill" style="width:${pct}%"></div></div>`}</div>`;
+      const b = document.createElement("button"); b.className = "shop-action" + (st === "done" ? " equipped" : st === "ok" ? " claim" : "");
+      b.disabled = st !== "ok"; b.textContent = label; b.onclick = fn; c.appendChild(b); return c;
+    }
+    const MISSIONS = [
+      { id: "g2", t: "Play 2 games", goal: 2, get: d => profile.totalGames - d.games, r: 40 },
+      { id: "g4", t: "Play 4 games", goal: 4, get: d => profile.totalGames - d.games, r: 90 },
+      { id: "l30", t: "Clear 30 lines", goal: 30, get: d => profile.totalLines - d.lines, r: 70 },
+      { id: "l60", t: "Clear 60 lines", goal: 60, get: d => profile.totalLines - d.lines, r: 140 },
+      { id: "s15", t: "Score 1,500 in one game", goal: 1500, get: d => d.best, r: 60 },
+      { id: "s40", t: "Score 4,000 in one game", goal: 4000, get: d => d.best, r: 150 },
+      { id: "rush", t: "Finish a Rush game", goal: 1, get: d => d.rush, r: 80 },
+      { id: "daily", t: "Finish the Daily puzzle", goal: 1, get: d => d.daily, r: 100 }
+    ];
+    if (!rw.dm || rw.dm.date !== todayStr()) rw.dm = { date: todayStr(), games: profile.totalGames, lines: profile.totalLines, best: 0, rush: 0, daily: 0, done: {} };
+    function todaysMissions() {
+      const arr = MISSIONS.slice(); let sd = parseInt(todayStr().replace(/-/g, ""), 10);
+      for (let i = arr.length - 1; i > 0; i--) { sd = (sd * 1103515245 + 12345) & 0x7fffffff; const j = sd % (i + 1); [arr[i], arr[j]] = [arr[j], arr[i]]; }
+      return arr.slice(0, 3);
+    }
+    const LEAGUES = [["Bronze", 0], ["Silver", 1000], ["Gold", 5000], ["Platinum", 12000], ["Diamond", 25000], ["Master", 50000]];
+    const leagueNow = () => { let i = 0; LEAGUES.forEach((l, k) => { if (profile.best >= l[1]) i = k; }); return i; };
+
+    const SEASON_TIERS = 30, XP_TIER = 100, monthId = () => todayStr().slice(0, 7);
+    if (!rw.season || rw.season.id !== monthId()) rw.season = { id: monthId(), xp: 0, claimed: {} };
+    const tierOf = () => Math.min(SEASON_TIERS, Math.floor(rw.season.xp / XP_TIER));
+    const tierReward = t => t % 10 === 0 ? { l: "+300 pts & Core Detonator", pts: 300, inv: { bomb_3x3: 1 } }
+      : t % 5 === 0 ? { l: "Hammer & Undo", pts: 0, inv: { hammer: 1, undo: 1 } }
+      : { l: "+" + (25 + t * 5) + " pts", pts: 25 + t * 5, inv: {} };
+    function claimTier(t) {
+      const r = tierReward(t); rw.season.claimed[t] = 1;
+      Object.keys(r.inv).forEach(k => { profile.inv[k] = (profile.inv[k] || 0) + r.inv[k]; });
+      gain(r.pts);
+    }
+    const unclaimedTiers = () => { const a = []; for (let k = 1; k <= tierOf(); k++) if (!rw.season.claimed[k]) a.push(k); return a; };
+
+    rw.book = rw.book || {};
+    const BOOK = [["Block skins", BLOCK_SKINS, () => profile.ownedBlocks], ["Board skins", BOARD_SKINS, () => profile.ownedBoards], ["Sound packs", SOUND_PACKS, () => profile.ownedSounds]];
+    const bookStep = (name, tot) => { const t = [[Math.ceil(tot / 2), 300], [tot, 800]]; for (let i = 0; i < 2; i++) if (!rw.book[name + i]) return { i, need: t[i][0], r: t[i][1] }; return null; };
+
+    refreshRwDot = function () {
+      const d = rw.dm, ready = dailyReady() || rw.comeback > 0 || ACH.some(a => !rw.ach[a.id] && a.get() >= a.goal)
+        || todaysMissions().some(m => !d.done[m.id] && m.get(d) >= m.goal) || unclaimedTiers().length > 0
+        || BOOK.some(([n, o, g]) => { const st = bookStep(n, Object.keys(o).length); return st && g().length >= st.need; });
+      document.getElementById("rwDot").classList.toggle("show", ready);
+      document.getElementById("hmTitle").textContent = titleNow() + " \u2022 " + LEAGUES[leagueNow()][0] + " League";
+    };
+
+    const _renderRewardsBase = renderRewards;
+    renderRewards = function () {
+      _renderRewardsBase();
+      const $ = k => document.getElementById(k), d = rw.dm;
+      const nx = LEAGUES[leagueNow() + 1];
+      $("rwTitle").textContent = titleNow() + " \u2022 " + LEAGUES[leagueNow()][0] + " League" + (nx ? " \u2022 next at " + nx[1].toLocaleString() : "");
+      const ml = $("rwMissions"); ml.innerHTML = "";
+      if (rw.challenge && !rw.challenge.done) ml.appendChild(rowCard("Friend challenge", "Beat " + rw.challenge.target.toLocaleString() + " in one game", null, "lock", "+150", null));
+      todaysMissions().forEach(m => {
+        const v = Math.min(m.get(d), m.goal), done = !!d.done[m.id], ok = !done && v >= m.goal;
+        ml.appendChild(rowCard(m.t, v.toLocaleString() + " / " + m.goal.toLocaleString() + " \u2022 +" + m.r + " pts \u2022 +20 XP", (v / m.goal) * 100, done ? "done" : ok ? "ok" : "lock", done ? "Done" : ok ? "Claim" : "Locked",
+          () => { d.done[m.id] = 1; rw.season.xp += 20; gain(m.r); renderRewards(); refreshRwDot(); }));
+      });
+      const t = tierOf(), into = t >= SEASON_TIERS ? XP_TIER : rw.season.xp % XP_TIER;
+      $("rwSeasonHead").textContent = "Season " + monthId() + " \u2022 Tier " + t + " of " + SEASON_TIERS + " \u2022 " + rw.season.xp + " XP";
+      $("rwSeasonBar").style.width = into + "%";
+      const sl = $("rwSeasonList"); sl.innerHTML = ""; let shown = 0;
+      for (let k = 1; k <= SEASON_TIERS && shown < 4; k++) {
+        if (rw.season.claimed[k]) continue; shown++; const ok = k <= t;
+        sl.appendChild(rowCard("Tier " + k, tierReward(k).l, null, ok ? "ok" : "lock", ok ? "Claim" : "Locked", () => { claimTier(k); renderRewards(); refreshRwDot(); }));
+      }
+      const un = unclaimedTiers(); $("rwSeasonClaim").disabled = !un.length; $("rwSeasonClaim").textContent = un.length ? "Claim all (" + un.length + ")" : "Nothing to claim";
+      const bk = $("rwBook"); bk.innerHTML = "";
+      BOOK.forEach(([name, obj, get]) => {
+        const tot = Object.keys(obj).length, own = get().length, st = bookStep(name, tot);
+        if (!st) { bk.appendChild(rowCard(name + " " + tot + "/" + tot, "Collection complete", 100, "done", "Done", null)); return; }
+        bk.appendChild(rowCard(name + " " + own + "/" + tot, "Own " + st.need + " for +" + st.r + " pts", Math.min(100, (own / st.need) * 100), own >= st.need ? "ok" : "lock", own >= st.need ? "Claim" : "Locked",
+          () => { rw.book[name + st.i] = 1; gain(st.r); renderRewards(); refreshRwDot(); }));
+      });
+    };
+    document.getElementById("rwSeasonClaim").onclick = () => { unclaimedTiers().forEach(claimTier); renderRewards(); refreshRwDot(); };
+    document.querySelectorAll("[data-rwtab]").forEach(b => b.onclick = () => {
+      document.querySelectorAll("[data-rwtab]").forEach(x => x.classList.toggle("active", x === b));
+      document.querySelectorAll("[data-rwpane]").forEach(p => { p.style.display = p.dataset.rwpane === b.dataset.rwtab ? "" : "none"; });
+    });
+
+    { // Friend challenge links: t.me/<bot>/app?startapp=ch_<score>_<userId>
+      const m = /^ch_(\d{1,9})_(\d{1,15})$/.exec((tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || "");
+      if (m && Number(m[2]) !== Number(getMyTgId()) && (!rw.challenge || rw.challenge.target !== Number(m[1]) || rw.challenge.from !== Number(m[2]))) {
+        rw.challenge = { target: Number(m[1]), from: Number(m[2]), done: false }; saveProfile();
+        setTimeout(() => showToast("Challenge: beat " + Number(m[1]).toLocaleString() + "!"), 1500);
+      }
+    }
+    document.getElementById("rwChallengeBtn").onclick = () => {
+      const link = `https://t.me/${CONFIG.BOT_USERNAME}/app?startapp=ch_${Math.floor(profile.best)}_${getMyTgId()}`;
+      const url = `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent("Beat my " + profile.best.toLocaleString() + " in Block Craft!")}`;
+      if (tg && tg.openTelegramLink) tg.openTelegramLink(url); else window.open(url, "_blank");
+    };
+
+    const _showGameOverBase2 = showGameOver;
+    showGameOver = function () {
+      _showGameOverBase2();
+      if (game._rwDone) return; game._rwDone = true;
+      const d = rw.dm; d.best = Math.max(d.best, game.score); if (game.mode === "rush") d.rush = 1;
+      const xp = Math.min(60, 15 + Math.floor(game.score / 200)); rw.season.xp += xp;
+      let extra = "+" + xp + " season XP";
+      if (game.mode === "daily") {
+        d.daily = 1;
+        if (rw.dailyDone !== todayStr()) { rw.dailyDone = todayStr(); const bonus = 100 + 20 * Math.min(profile.streak || 1, 10); gain(bonus); extra += " \u2022 Daily puzzle +" + bonus; }
+      }
+      if (rw.challenge && !rw.challenge.done && game.score > rw.challenge.target) { rw.challenge.done = true; gain(150); extra += " \u2022 Challenge beaten +150"; }
+      saveProfile();
+      const gd = document.getElementById("goDesc"); gd.textContent = (gd.textContent + "  " + extra).trim();
+      refreshRwDot();
+    };
+
+    function addRankMove() {
+      const me = document.querySelector("#lbList .me"); if (!me) return;
+      const rk = me.classList.contains("pod") ? Number(me.querySelector(".pl").textContent) : parseInt(((me.querySelector(".lb-rank") || {}).textContent || "").replace("#", ""), 10);
+      if (!rk) return;
+      rw.ranks = rw.ranks || {}; const key = lbTab + "_" + lbMode, prev = rw.ranks[key];
+      if (prev && prev !== rk) {
+        const nm = me.querySelector("em") || me.querySelector("span[style]");
+        if (nm) nm.insertAdjacentHTML("beforeend", `<span class="mv ${rk < prev ? "up" : "down"}">${rk < prev ? "\u25B2" : "\u25BC"}${Math.abs(prev - rk)}</span>`);
+      }
+      rw.ranks[key] = rk; saveProfile();
+    }
+    async function addWinners() {
+      const list = document.getElementById("lbList"); if (!sb || !list || list.querySelector(".lb-winners")) return;
+      const now = Date.now(), from = new Date(now - 14 * DAY_MS).toISOString(), to = new Date(now - 7 * DAY_MS).toISOString();
+      let q = sb.from("scores").select("tg_id,username,score,mode").gte("created_at", from).lt("created_at", to).order("score", { ascending: false }).limit(60);
+      if (lbMode !== "all") q = q.eq("mode", lbMode);
+      const { data } = await q; if (!data || !data.length || list.querySelector(".lb-winners")) return;
+      const seen = new Set(), top = [];
+      for (const r of data) { if (seen.has(r.tg_id)) continue; seen.add(r.tg_id); top.push(r); if (top.length === 3) break; }
+      const esc = t => String(t == null ? "" : t).replace(/[&<>"'`]/g, c => "&#" + c.charCodeAt(0) + ";");
+      list.insertAdjacentHTML("beforeend", `<div class="rw-h lb-winners">Last week's winners</div>` + top.map((r, i) => `<div class="lb-row"><span class="lb-rank">${["\u{1F947}", "\u{1F948}", "\u{1F949}"][i]}</span><span style="flex:1">${esc(r.username)}</span><span>${Number(r.score).toLocaleString()}</span></div>`).join(""));
+    }
+    const _renderLbBase = renderLeaderboard;
+    renderLeaderboard = async function () { await _renderLbBase(); try { addRankMove(); await addWinners(); } catch (e) { console.warn("Leaderboard extras:", e.message); } };
+    refreshRwDot();
 
     // ==================== ADMIN, REFERRALS & MAINTENANCE ====================
     async function initBackend() {
