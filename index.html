@@ -193,7 +193,7 @@ canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:
 .cell{height:54px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:#fff;font-weight:900;font-size:14px;cursor:pointer;font-family:inherit}
 .cell.ready{border-color:var(--mint);background:rgba(109,245,200,.15);box-shadow:0 0 14px rgba(109,245,200,.3)}.cell.claimed{opacity:.5;color:var(--mint)}.cell.locked{opacity:.45}
 .cell.elite{border-color:rgba(255,207,90,.35);background:rgba(255,207,90,.07);color:var(--gold)}.cell.elite.ready{border-color:var(--gold);background:rgba(255,207,90,.2);box-shadow:0 0 14px rgba(255,207,90,.35)}
-.node{width:42px;height:46px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:rgba(255,255,255,.13);display:flex;align-items:center;justify-content:center;font-weight:900;color:var(--sub);font-size:14px}.node.on{background:linear-gradient(180deg,#ffd66e,#c98a1c);color:#3a2400}
+.cnode{flex:none;width:42px;height:46px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:rgba(255,255,255,.13);display:flex;align-items:center;justify-content:center;font-weight:900;color:var(--sub);font-size:14px}.node.on{background:linear-gradient(180deg,#ffd66e,#c98a1c);color:#3a2400}
 .you-bar{display:flex;align-items:center;gap:12px;padding:11px 16px max(13px,env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(60,44,150,.95),rgba(36,26,100,.98));border-top:1px solid var(--violet)}
 .you-rank{font-size:20px;font-weight:900;min-width:52px;color:var(--gold)}.you-name{flex:1;min-width:0}.you-name b{font-size:15px}.you-name small{display:block;font-size:11px;color:var(--sub);margin-top:1px}.you-score{font-size:18px;font-weight:900}
 .mv.new{color:var(--gold)}.mv.same{color:var(--sub)}.you-name .mv{margin:0 4px 0 0}
@@ -262,6 +262,49 @@ canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:
 .chest-btn .cb-p{display:inline-flex;align-items:center;height:30px;padding:0 12px;border-radius:15px;background:rgba(59,36,0,.18);font-size:13px;font-weight:900}
 .chest-btn .cb-go{width:18px;height:18px;fill:none;stroke:#3b2400;stroke-width:3;opacity:.7}
 .chest-btn:disabled{opacity:.5}
+
+/* smooth screens */
+.modal-backdrop{display:flex;visibility:hidden;opacity:0;transition:opacity .24s ease,visibility 0s .24s}
+.modal-backdrop.open{visibility:visible;opacity:1;transition:opacity .24s ease}
+.modal-backdrop .modal-panel,#gameOverModal .modal-panel,#adSimModal .modal-panel{animation:none;transform:translateY(34px) scale(.98);transition:transform .32s cubic-bezier(.2,.9,.25,1)}
+.modal-backdrop.open .modal-panel{transform:none}
+button{transition:transform .14s ease,background-color .2s,color .2s}button:active{transform:scale(.95)}
+#boardModal .modal-panel{overflow:hidden}
+#boardModal .tab-row{margin:0 14px 8px;flex:none}
+#lbSub{display:none}
+#lbPodium{flex:none;padding:0 14px}#lbPodium .podium{height:138px;margin:0 0 8px}#lbPodium .pod .av{width:34px;height:34px}#lbPodium .pod.p1 .av{width:42px;height:42px}
+#boardModal .pg-body{min-height:0}#boardModal #lbList{display:flex;flex-direction:column;gap:6px;max-height:none;overflow:visible}
+#boardModal #youBar{flex:none;margin:0;border-radius:0}
+.lvl{display:inline-block;margin-left:6px;font-size:10px;font-weight:900;padding:1px 6px;border-radius:99px;background:rgba(157,123,255,.3)}
+.lb-row,.pod{animation:lbin .35s both}@keyframes lbin{from{opacity:0;transform:translateY(10px)}}
+.diff{color:var(--gold);font-weight:900}
+#chapHud{position:absolute;top:0;left:50%;transform:translateX(-50%);font-size:11px;font-weight:900;padding:2px 10px;border-radius:99px;background:rgba(0,0,0,.55);white-space:nowrap;pointer-events:none;display:none;z-index:2}
+#winModal{align-items:center;padding:18px;z-index:70}#winModal .modal-panel{max-width:340px;border-radius:28px;text-align:center;padding:24px 18px}
+.wstars{font-size:46px;color:rgba(255,255,255,.18)}.wstars i{font-style:normal;display:inline-block}.open .wstars i.on{color:var(--gold);animation:wpop .5s cubic-bezier(.2,1.8,.4,1) both}
+@keyframes wpop{from{transform:scale(0) rotate(-60deg)}}
+#winPts{font-size:38px;font-weight:900;color:var(--gold);margin:6px 0 14px}
+.conf{position:fixed;top:-12px;width:8px;height:14px;border-radius:2px;z-index:80;pointer-events:none;animation:fall 1.8s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg)}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+#boardModal .modal-panel{background:radial-gradient(110% 55% at 50% 12%,#4a2fb3,#1a1450 55%,#0a0820)}
+#lbPodium .podium{display:grid;grid-template-columns:1fr 1.15fr 1fr;align-items:end;gap:8px;height:auto;padding-top:14px;margin:0;border-bottom:4px solid #a589ff}
+#lbPodium .pod{min-width:0;animation:lbin .5s both}.pod.p1{grid-column:2;grid-row:1}.pod.p2{grid-column:1;grid-row:1}.pod.p3{grid-column:3;grid-row:1}
+.pod em{width:100%}.p1{--m:#ffd45c;--s:#d98f17}.p2{--m:#dfe8ff;--s:#8e9bc4}.p3{--m:#ffb079;--s:#b8602c}
+#lbPodium .pod .av{border-radius:14px;box-shadow:0 0 0 3px var(--m)}#lbPodium .p1 .av{box-shadow:0 0 0 3px var(--m),0 0 24px #ffcf5a}
+.crown{width:32px;fill:#ffd45c;margin-bottom:2px}
+.pod .pl{flex-direction:column;align-items:center;justify-content:flex-start;width:100%;height:58px;margin-top:4px;padding-top:6px;border-radius:12px 12px 0 0;color:#231600;background:linear-gradient(var(--m),var(--s));box-shadow:inset 0 5px 0 #fff6;font-size:24px;font-weight:900;line-height:1.1}
+.pod.p1 .pl{height:78px}.pod.p2 .pl{height:66px}.pod .pl b{display:block!important;color:#231600;font-size:13px}
+#boardModal .lb-row{background:linear-gradient(90deg,#ffffff18,#ffffff08);border-radius:16px}#boardModal .lb-row.me{border-color:#ffd45c}
+#boardModal .lb-row .av{border-radius:12px}.lb-row:nth-child(4n+2) .av,.p2 .av{background:linear-gradient(135deg,#4fd8ff,#4a6bff)}.lb-row:nth-child(4n+3) .av,.p3 .av{background:linear-gradient(135deg,#6df5c8,#1f9e7a)}.lb-row:nth-child(4n) .av{background:linear-gradient(135deg,#ffb04c,#f0567a)}
+#boardModal #youBar{background:linear-gradient(#6b48e6,#3c2796);border:0;border-top:2px solid #ffd45c}
+.skel{height:52px;flex:none;border-radius:16px;background:linear-gradient(90deg,#ffffff0d 30%,#ffffff26 50%,#ffffff0d 70%) 0/200% 100%;animation:holo 1.2s linear infinite}
+.over{align-items:center;padding:18px;z-index:90}.over .modal-panel{max-width:340px;border-radius:28px;padding:22px 18px;text-align:center}.over p{margin:10px 0;font-size:14px;line-height:1.45}
+.map{position:relative;display:flex;flex-direction:column;gap:12px;padding:6px 0}
+.chnode{flex:none;position:relative;width:72%;border:1px solid var(--line);border-radius:18px;padding:10px;display:flex;gap:10px;align-items:center;text-align:left;color:#fff;background:#3b2d92;cursor:pointer}
+.chnode:nth-child(even){align-self:flex-end}.chnode i{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:900;font-size:18px;background:#a589ff}
+.chnode small{display:block;font-size:11px;color:#d8ceff}.chnode b{display:block}.chnode.done i{background:#ffd45c;color:#231600}.chnode:disabled{opacity:.45}
+.chnode:not(:last-child):after{content:"";position:absolute;top:100%;left:50%;height:13px;border-left:3px dashed #a589ff}
 </style>
 </head>
 <body>
@@ -411,27 +454,18 @@ canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:
   </div>
 
   <!-- Leaderboard Modal -->
-  <div class="modal-backdrop" id="boardModal">
-    <div class="modal-panel">
-      <h2>Leaderboard</h2>
-      <p class="sub" id="lbSub">Syncs with Supabase when configured.</p>
-      <div class="tab-row">
-        <button class="tab-btn active" data-lb-tab="weekly">Weekly</button>
-        <button class="tab-btn" data-lb-tab="all">All-Time</button>
-      </div>
-      <div class="tab-row" style="margin-top:-6px">
-        <button class="tab-btn active" data-lb-mode="zen">Zen</button>
-        <button class="tab-btn" data-lb-mode="daily">Daily</button>
-        <button class="tab-btn" data-lb-mode="rush">Rush</button>
-      </div>
-      <div class="you-bar" id="youBar" style="display:none"></div>
-        <div class="item-list" id="lbList"></div>
-      <button class="btn-glass" data-close-modal="boardModal">Close</button>
-    </div>
-  </div>
-
-  <!-- Rewards -->
-  <div class="modal-backdrop" id="rewardsModal">
+  <div class="modal-backdrop page" id="boardModal"><div class="modal-panel">
+<div class="pg-head"><button class="pg-back" data-close-modal="boardModal" aria-label="Back">‹</button><h2>Leaderboard</h2></div>
+<p id="lbSub"></p><div class="tab-row"><button class="tab-btn active" data-lb-tab="weekly">This week</button><button class="tab-btn" data-lb-tab="all">All-time</button><button class="tab-btn" data-lb-tab="last">Last week’s top 3</button></div><div class="tab-row"><button class="tab-btn active" data-lb-mode="zen">Zen</button><button class="tab-btn" data-lb-mode="daily">Daily</button><button class="tab-btn" data-lb-mode="rush">Rush</button></div>
+<div id="lbPodium"></div><div class="pg-body"><div class="item-list" id="lbList"></div></div>
+<div class="you-bar" id="youBar" style="display:none"></div></div></div>
+<div class="modal-backdrop over" id="howModal"><div class="modal-panel"><h2>How to play</h2>
+<p>Drag a block from the tray onto the board.</p><p>Fill a whole row or column to clear it. Clear several in a row for combos.</p><p>Clear lines that hold stars and gems to collect them.</p><p>The run ends when no block fits. Chapters also limit your moves.</p>
+<button class="btn-glass" data-close-modal="howModal">Got it</button></div></div>
+<div class="modal-backdrop over" id="askModal"><div class="modal-panel"><h2>Start over?</h2><p>Your current run will be lost.</p><button class="btn-glass" id="askYes">Start over</button><button class="btn-glass" id="askNo">Keep playing</button></div></div>
+<div class="modal-backdrop" id="winModal"><div class="modal-panel"><h2 id="winTitle"></h2><div class="wstars" id="winStars"></div><div id="winPts"></div>
+<button class="btn-glass" id="winNext"></button><button class="btn-glass" id="winHome">Chapters</button></div></div>
+<div class="modal-backdrop" id="rewardsModal">
     <div class="modal-panel">
       <h2>Daily Rewards</h2>
       <div id="rwComeback"></div>
@@ -1561,25 +1595,14 @@ canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:
       renderLeaderboard();
     });
     const photoById = {};
+    let lbRows = [], lbFailed = false;
     async function renderLeaderboard() {
       const list = document.getElementById("lbList");
       const subEl = document.getElementById("lbSub");
       const meName = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && (tg.initDataUnsafe.user.first_name || tg.initDataUnsafe.user.username)) || "You";
       const myId = getMyTgId();
 
-      const fallbackByMode = {
-        all:   [{ name: "Chikamso", score: 3420 }, { name: "Emeka", score: 2890 }, { name: "Kemi", score: 1420 }, { name: "David", score: 980 }],
-        zen:   [{ name: "Chikamso", score: 3100 }, { name: "Emeka", score: 2450 }, { name: "Kemi", score: 1210 }, { name: "David", score: 740 }],
-        daily: [{ name: "Emeka", score: 2180 }, { name: "Chikamso", score: 1940 }, { name: "Kemi", score: 960 }, { name: "David", score: 620 }],
-        rush:  [{ name: "Chikamso", score: 2650 }, { name: "David", score: 2110 }, { name: "Emeka", score: 1680 }, { name: "Kemi", score: 890 }]
-      };
-      const periodScale = lbTab === 'weekly' ? 0.85 : 1;
-      let rows = (fallbackByMode[lbMode] || fallbackByMode.all).map(r => ({
-        name: r.name,
-        score: Math.round(r.score * periodScale)
-      }));
-      rows.push({ name: meName, score: Math.round(profile.best * periodScale), me: true });
-
+      let rows = [];
       let usedLive = false;
       let errMsg = "";
       if (sb) {
@@ -1601,6 +1624,7 @@ canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:
           } else {
             let q = sb.from("scores").select("tg_id,username,score,mode,created_at").order("score", { ascending: false }).limit(100);
             if (lbMode !== 'all') q = q.eq("mode", lbMode);
+            if (lbTab === 'last') q = q.gte("created_at", new Date(Date.now() - 14 * 86400000).toISOString()).lt("created_at", new Date(Date.now() - 7 * 86400000).toISOString());
             if (lbTab === 'weekly') {
               const since = new Date(Date.now() - 7 * 86400000).toISOString();
               q = q.gte("created_at", since);
@@ -1618,7 +1642,7 @@ canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:
                 }
               }
               rows = Array.from(bestMap.values());
-              if (profile.best > 0 && !rows.some(r => r.me)) {
+              if (lbTab !== 'last' && profile.best > 0 && !rows.some(r => r.me)) {
                 rows.push({ name: meName, score: profile.best, me: true });
               }
               usedLive = true;
@@ -1637,18 +1661,28 @@ canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:
           ? `Supabase blocked/error (${errMsg}) • ${tabLabel} • ${modeLabel}`
           : `Preview ranks (no Supabase scores yet) • ${tabLabel} • ${modeLabel}`;
 
+      if (!usedLive) rows = [];
       rows.sort((a, b) => b.score - a.score);
-      rows = rows.slice(0, 10);
+      lbRows = rows;
+      if (lbTab === 'last' && !usedLive) rows = [];
+      rows = rows.slice(0, lbTab === 'last' ? 3 : 30);
+      const lvById = {};
       const photoIds = rows.map(r => Number(r.id)).filter(Boolean);
       if (sb && photoIds.length) {
         try { const { data: pd } = await sb.from("players").select("tg_id,photo_url").in("tg_id", photoIds); (pd || []).forEach(p => { if (p.photo_url) photoById[p.tg_id] = p.photo_url; }); } catch (e) {}
       }
+      if (sb && photoIds.length) {
+        try { const { data: ld } = await sb.from("players").select("tg_id,level").in("tg_id", photoIds); (ld || []).forEach(p => lvById[p.tg_id] = p.level); } catch (e) {}
+      }
+      const lv = r => { const n = Number(r.me ? profile.level : lvById[r.id]); return n ? `<span class="lvl">Lv ${n}</span>` : ""; };
       const esc = t => String(t == null ? "" : t).replace(/[&<>"'`]/g, c => "&#" + c.charCodeAt(0) + ";");
       const selfPhoto = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.photo_url) || "";
       const av = (n, id, me) => { const u = photoById[id] || (me ? selfPhoto : ""); return `<span class="av">${esc(String(n || "?")[0].toUpperCase())}${u ? `<img src="${esc(u)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : ""}</span>`; };
-      const pod = [1, 0, 2].filter(i => rows[i]).map(i => { const r = rows[i]; return `<div class="pod p${i + 1} ${r.me ? "me" : ""}" data-id="${Number(r.id) || 0}">${av(r.name, r.id, r.me)}<em>${esc(r.name)}</em><b>${Number(r.score).toLocaleString()}</b><div class="pl">${i + 1}</div></div>`; }).join("");
-      const rest = rows.slice(3).map((r, i) => `<div class="lb-row ${r.me ? "me" : ""}" data-id="${Number(r.id) || 0}"><span class="lb-rank">#${i + 4}</span>${av(r.name, r.id, r.me)}<span style="flex:1">${esc(r.name)}</span><span>${Number(r.score).toLocaleString()}</span></div>`).join("");
-      list.innerHTML = rows.length ? `<div class="podium">${pod}</div>` + rest : `<p class="sub">No scores recorded for ${tabLabel} • ${modeLabel} yet.</p>`;
+      const pod = [1, 0, 2].filter(i => rows[i]).map(i => { const r = rows[i]; return `<div class="pod p${i + 1} ${r.me ? "me" : ""}" data-id="${Number(r.id) || 0}">${i ? "" : '<svg class="crown" viewBox="0 0 32 22"><path d="M2 5l8 6 6-10 6 10 8-6-3 16H5z"/></svg>'}${av(r.name, r.id, r.me)}<em>${esc(r.name)}</em>${lv(r)}<div class="pl">${i + 1}<b>${Number(r.score).toLocaleString()}</b></div></div>`; }).join("");
+      const rest = rows.slice(3).map((r, i) => `<div class="lb-row ${r.me ? "me" : ""}" data-id="${Number(r.id) || 0}"><span class="lb-rank">#${i + 4}</span>${av(r.name, r.id, r.me)}<span style="flex:1">${esc(r.name)}${lv(r)}</span><span>${Number(r.score).toLocaleString()}</span></div>`).join("");
+      document.getElementById("lbPodium").innerHTML = rows.length ? `<div class="podium">${pod}</div>` : "";
+      lbFailed = !usedLive;
+      list.innerHTML = lbFailed ? `<p class="sub">Couldn’t load the leaderboard. Check your connection.</p><button class="btn-glass" onclick="document.querySelector('[data-lb-tab].active').click()">Try again</button>` : rows.length ? rest : `<p class="sub">${lbTab === "last" ? "No winners recorded for last week." : "No scores yet. Play a game to be first."}</p>`;
     }
 
     document.getElementById("musicBtn").onclick = () => { sound.setMusicMuted(!sound.musicMuted); syncToggleButtons(); };
@@ -1789,39 +1823,7 @@ canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:
       else { profile.points += 450; showToast("Lucky Chest: +450 pts!"); }
       saveProfile(); sound.onNewBest(); renderShop(); updateUI();
     };
-    const CAMPAIGN_CHAPTERS = [
-      { id: 1, title: "Chapter 1: First Spark", stars: 4, gems: 4, reward: 100 },
-      { id: 2, title: "Chapter 2: Twin Lines", stars: 5, gems: 5, reward: 150 },
-      { id: 3, title: "Chapter 3: Tight Corners", stars: 6, gems: 6, reward: 200 },
-      { id: 4, title: "Chapter 4: Deep Slate", stars: 7, gems: 7, reward: 250 },
-      { id: 5, title: "Chapter 5: Grandmaster", stars: 8, gems: 8, reward: 350 }
-    ];
-    document.getElementById("pickCampaignBtn").onclick = () => {
-      const list = document.getElementById("campaignList");
-      list.innerHTML = "";
-      CAMPAIGN_CHAPTERS.forEach(ch => {
-        const card = document.createElement("div");
-        card.className = "shop-card";
-        card.innerHTML = `<div class="shop-info"><div class="shop-title">${ch.title}</div><div class="shop-desc">Goal: ${ch.stars} Stars &amp; ${ch.gems} Gems &bull; Reward: +${ch.reward} pts</div></div>`;
-        const b = document.createElement("button");
-        b.className = "shop-action";
-        b.textContent = "Play";
-        b.onclick = () => {
-          game.campaignStage = ch.id;
-          startFreshGame("zen");
-          game.starGoal = ch.stars;
-          game.gemGoal = ch.gems;
-          closeAllModals();
-          showCallout("CHAPTER " + ch.id, "#6df5c8");
-          updateUI();
-        };
-        card.appendChild(b);
-        list.appendChild(card);
-      });
-      closeAllModals();
-      document.getElementById("campaignModal").classList.add("open");
-    };
-    function renderBadges() {
+        function renderBadges() {
       const el = document.getElementById("badgesRow"); if (!el) return;
       const b = [
         ["First 1K", profile.best >= 1000],
@@ -2230,7 +2232,7 @@ canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:
       if (!force && pts === lastSyncedPoints) return;
       pointsSyncBusy = true;
       try {
-        const r = await callBlockCraftApi("sync_points", { points: pts });
+        const r = await callBlockCraftApi("sync_points", { points: pts, level: profile.level });
         lastSyncedPoints = pts;
         const bonus = r.player ? Number(r.player.bonus) || 0 : 0;
         if (bonus) {
@@ -2360,6 +2362,117 @@ canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:
       saveProfile(); gd.textContent = (gd.textContent + "  " + extra).trim(); refreshRwDot();
     };
 
+    const CAMPAIGN_CHAPTERS = [
+      { id: 1, title: "First Spark", diff: "Easy", stars: 4, gems: 4, moves: 60, blocks: 0, reward: 250 },
+      { id: 2, title: "Twin Lines", diff: "Normal", stars: 5, gems: 5, moves: 60, blocks: 6, reward: 450 },
+      { id: 3, title: "Tight Corners", diff: "Hard", stars: 6, gems: 6, moves: 65, blocks: 10, reward: 700 },
+      { id: 4, title: "Deep Slate", diff: "Expert", stars: 7, gems: 7, moves: 70, blocks: 14, reward: 1000 },
+      { id: 5, title: "Grandmaster", diff: "Master", stars: 8, gems: 8, moves: 75, blocks: 18, reward: 1500 }
+    ];
+    const chap = () => CAMPAIGN_CHAPTERS[game.campaignStage - 1];
+    const done = () => profile.chapters || (profile.chapters = {});
+    function chapHud() {
+      let h = document.getElementById("chapHud");
+      if (!h) { h = document.createElement("div"); h.id = "chapHud"; document.querySelector(".canvas-wrap").appendChild(h); }
+      const c = chap(); h.style.display = c ? "block" : "none";
+      if (c) h.textContent = `Chapter ${c.id}, ${c.diff}: ${Math.max(0, game.moveLimit - game.moves)} moves left`;
+    }
+    const _startBase = startFreshGame;
+    startFreshGame = function (mode) {
+      const before = game.grid;
+      _startBase(mode);
+      if (game.grid !== before) { game.campaignStage = 0; game.won = false; chapHud(); }
+    };
+    function startChapter(ch) {
+      const before = game.grid;
+      startFreshGame("zen");
+      if (game.grid === before) return;
+      Object.assign(game, { campaignStage: ch.id, starGoal: ch.stars, gemGoal: ch.gems, moves: 0, moveLimit: ch.moves });
+      // obstacles: at most 3 per row and column, so no line starts nearly full
+      const n = CONFIG.GRID_SIZE, free = [];
+      for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (!game.grid[r][c]) free.push([r, c]);
+      free.sort(() => Math.random() - .5);
+      let left = ch.blocks;
+      for (const [r, c] of free) {
+        if (!left) break;
+        if (game.grid[r].filter(Boolean).length > 2 || game.grid.filter(row => row[c]).length > 2) continue;
+        game.grid[r][c] = { color: "purple", item: null }; left--;
+      }
+      dealTray(true, ch.id < 3);
+      closeAllModals(); homeEl.classList.add("hide"); chapHud(); updateUI();
+      showCallout("CHAPTER " + ch.id, "#6df5c8");
+    }
+    function openChapters() {
+      const list = document.getElementById("campaignList"); list.innerHTML = ""; list.className = "map";
+      CAMPAIGN_CHAPTERS.forEach(ch => {
+        const got = done()[ch.id] || 0, locked = ch.id > 1 && !done()[ch.id - 1];
+        const b = document.createElement("button"); b.className = "chnode" + (got ? " done" : ""); b.disabled = locked;
+        b.innerHTML = `<i>${locked ? "🔒" : ch.id}</i><span><b>${ch.title}</b><small>${ch.diff}: ${ch.stars} stars, ${ch.gems} gems, ${ch.moves} moves</small><small>${got ? "★".repeat(got) + "☆".repeat(3 - got) + ", replay " : ""}+${got ? Math.round(ch.reward / 5) : ch.reward} pts</small></span>`;
+        b.onclick = () => guard(() => startChapter(ch));
+        list.appendChild(b);
+      });
+      closeAllModals(); document.getElementById("campaignModal").classList.add("open");
+    }
+    function winChapter(ch) {
+      game.won = true; game.gameOver = true;
+      const spare = Math.max(0, game.moveLimit - game.moves) / ch.moves;
+      const stars = spare >= .3 ? 3 : spare >= .15 ? 2 : 1;
+      const pts = done()[ch.id] ? Math.round(ch.reward / 5) : ch.reward;
+      done()[ch.id] = Math.max(done()[ch.id] || 0, stars);
+      profile.points += pts; addXP(ch.id * 60); saveProfile(); syncScoreToSupabase(game.score); updateUI();
+      const el = id => document.getElementById(id), next = CAMPAIGN_CHAPTERS[ch.id];
+      el("winTitle").textContent = `Chapter ${ch.id} complete!`;
+      el("winStars").innerHTML = [1, 2, 3].map(i => `<i class="${i <= stars ? "on" : ""}" style="animation-delay:${i * .2}s">★</i>`).join("");
+      el("winNext").textContent = next ? "Play chapter " + next.id : "Play again";
+      el("winNext").onclick = () => startChapter(next || ch);
+      el("winModal").classList.add("open"); sound.onNewBest(); sound.vibrate("success");
+      let t0; const count = t => { t0 = t0 || t; const k = Math.min(1, (t - t0) / 900); el("winPts").textContent = "+" + Math.round(pts * k) + " pts"; if (k < 1) requestAnimationFrame(count); };
+      requestAnimationFrame(count);
+      for (let i = 0; i < 40; i++) { const p = document.createElement("i"); p.className = "conf"; p.style.cssText = `left:${Math.random() * 100}%;background:hsl(${Math.random() * 360},90%,65%);animation-delay:${Math.random() * .5}s`; document.body.appendChild(p); setTimeout(() => p.remove(), 2500); }
+    }
+    const _dropBase = commitDrop;
+    commitDrop = function (i, r, c) {
+      const ch = chap();
+      if (ch && game.gameOver) return false;
+      if (ch) game.moves++;
+      const ok = _dropBase(i, r, c);
+      if (ch && !ok) game.moves--;
+      if (ch && ok) {
+        if (game.starGoal > ch.stars) winChapter(ch);
+        else if (game.moves >= game.moveLimit) endGame();
+        chapHud();
+      }
+      return ok;
+    };
+    const _overBase = showGameOver;
+    showGameOver = function () { if (!game.won) _overBase(); };
+    document.getElementById("pickCampaignBtn").onclick = openChapters;
+    document.getElementById("winHome").onclick = openChapters;
+    ["menuRestartBtn", "newMatchActionBtn"].forEach(id => {
+      const b = document.getElementById(id), base = b.onclick;
+      b.onclick = e => chap() ? startChapter(chap()) : base(e);
+    });
+    document.getElementById("reviveActionBtn").addEventListener("click", () => { if (chap()) { game.moveLimit = Math.max(game.moveLimit, game.moves + 10); chapHud(); } });
+    document.getElementById("menuHomeBtn").addEventListener("click", () => { game.campaignStage = 0; chapHud(); });
+    // ---- restart confirmation and first-time guide
+    let pending = null;
+    function guard(fn) {
+      if (game.gameOver || !(game.score > 0)) return fn();
+      pending = fn; document.getElementById("askModal").classList.add("open");
+    }
+    document.getElementById("askYes").onclick = () => { document.getElementById("askModal").classList.remove("open"); if (pending) pending(); pending = null; };
+    document.getElementById("askNo").onclick = () => { pending = null; document.getElementById("askModal").classList.remove("open"); };
+    const showHow = () => document.getElementById("howModal").classList.add("open");
+    ["menuRestartBtn", "playBtn", "pickZenBtn", "pickDailyBtn", "pickRushBtn"].forEach(id => {
+      const b = document.getElementById(id), base = b.onclick;
+      b.onclick = e => guard(() => {
+        base.call(b, e);
+        if (id === "playBtn" && !profile.seenHow && homeEl.classList.contains("hide")) { profile.seenHow = true; saveProfile(); showHow(); }
+      });
+    });
+    const howBtn = document.createElement("button"); howBtn.className = "btn-glass"; howBtn.textContent = "How to play"; howBtn.onclick = showHow;
+    document.getElementById("menuHomeBtn").before(howBtn);
+
     // ---- Ranks: your exact rank with movement arrow + last week's winners ----
     async function renderYouBar() {
       const bar = $("youBar"), myId = getMyTgId();
@@ -2400,7 +2513,17 @@ canvas#gameCanvas{will-change:transform;transform:translateZ(0)}.toast{position:
       list.insertAdjacentHTML("beforeend", `<div class="rw-h lb-winners">Last week's winners</div>` + top.map((r, i) => `<div class="lb-row"><span class="lb-rank">${i + 1}</span><span style="flex:1">${esc(r.username)}</span><span>${Number(r.score).toLocaleString()}</span></div>`).join(""));
     }
     const _renderLbBase = renderLeaderboard;
-    renderLeaderboard = async function () { await _renderLbBase(); try { await renderYouBar(); await addWinners(); } catch (e) { console.warn("Leaderboard extras:", e.message); } };
+    renderLeaderboard = async function () {
+      $("lbPodium").innerHTML = ""; $("youBar").style.display = "none";
+      $("lbList").innerHTML = '<div class="skel"></div>'.repeat(5);
+      try {
+        await _renderLbBase();
+        if (lbFailed || lbTab === "last") return;
+        await renderYouBar();
+        const k = lbRows.findIndex(r => r.me), small = $("youBar").querySelector("small");
+        if (k > 0 && small) small.textContent = `${(lbRows[k - 1].score - lbRows[k].score + 1).toLocaleString()} more points to pass #${k}`;
+      } catch (e) { console.warn("Leaderboard:", e.message); }
+    };
 
     // ==================== ADMIN, REFERRALS & MAINTENANCE ====================
     async function initBackend() {
