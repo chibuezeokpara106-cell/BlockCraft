@@ -306,8 +306,8 @@ button{transition:transform .14s ease,background-color .2s,color .2s}button:acti
 .chnode small{display:block;font-size:11px;color:#d8ceff}.chnode b{display:block}.chnode.done i{background:#ffd45c;color:#231600}.chnode:disabled{opacity:.45}
 .chnode:not(:last-child):after{content:"";position:absolute;top:100%;left:50%;height:13px;border-left:3px dashed #a589ff}
 
-#lbPodium .pod{animation:rise .6s cubic-bezier(.2,1.3,.4,1) both}#lbPodium .pod.p1{animation-delay:.05s}#lbPodium .pod.p2{animation-delay:.15s}#lbPodium .pod.p3{animation-delay:.25s}
-@keyframes rise{from{opacity:0;transform:translateY(40px)}}
+#lbPodium .pod{animation:podrise .6s cubic-bezier(.2,1.3,.4,1) both}#lbPodium .pod.p1{animation-delay:.05s}#lbPodium .pod.p2{animation-delay:.15s}#lbPodium .pod.p3{animation-delay:.25s}
+@keyframes podrise{from{opacity:0;transform:translateY(40px)}}
 .crown{animation:bob 2s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-4px)}}
 #boardModal .lb-row{animation:slidein .4s both}@keyframes slidein{from{opacity:0;transform:translateX(24px)}}
 #boardModal .lb-row:nth-child(2){animation-delay:.05s}#boardModal .lb-row:nth-child(3){animation-delay:.1s}#boardModal .lb-row:nth-child(4){animation-delay:.15s}#boardModal .lb-row:nth-child(5){animation-delay:.2s}#boardModal .lb-row:nth-child(n+6){animation-delay:.25s}
@@ -327,6 +327,20 @@ button{transition:transform .14s ease,background-color .2s,color .2s}button:acti
 #questsModal .item-list,#rewardsModal #rwMissions{gap:8px}
 #questsModal .shop-card,#rewardsModal #rwMissions .shop-card,#statsModal .action-stack .btn-glass,#statsModal .stat-card,#questsModal .xp-wrap{border:1px solid rgba(190,175,255,.28);border-radius:16px;padding:12px}
 #statsModal .action-stack{gap:8px}#questsModal .xp-wrap{margin-bottom:10px}
+/* one look for stats, quests and daily claim */
+#statsModal .stat-card,#statsModal .action-stack .btn-glass,#questsModal .xp-wrap,#questsModal .shop-card,#rewardsModal #rwMissions .shop-card,#rewardsModal .day{background:linear-gradient(180deg,rgba(165,137,255,.2),rgba(165,137,255,.04));border:1px solid rgba(190,175,255,.28);border-radius:16px}
+#rewardsModal .day:has(~ .none),#rewardsModal .day.now,#rewardsModal .day.today{border-color:#ffd45c}
+#statsModal.open .stat-card,#statsModal.open .action-stack .btn-glass,#questsModal.open .xp-wrap,#questsModal.open .shop-card,#rewardsModal.open #rwMissions .shop-card,#rewardsModal.open .day{animation:lbin .4s both}
+#statsModal.open .stat-card:nth-child(2),#statsModal.open .action-stack .btn-glass:nth-child(2),#questsModal.open .shop-card:nth-child(2),#rewardsModal.open #rwMissions .shop-card:nth-child(2),#rewardsModal.open .day:nth-child(2){animation-delay:.07s}
+#statsModal.open .stat-card:nth-child(3),#statsModal.open .action-stack .btn-glass:nth-child(3),#questsModal.open .shop-card:nth-child(3),#rewardsModal.open #rwMissions .shop-card:nth-child(3),#rewardsModal.open .day:nth-child(3){animation-delay:.14s}
+#statsModal.open .stat-card:nth-child(4),#statsModal.open .action-stack .btn-glass:nth-child(4),#questsModal.open .shop-card:nth-child(4),#rewardsModal.open #rwMissions .shop-card:nth-child(4),#rewardsModal.open .day:nth-child(4){animation-delay:.21s}
+/* admin */
+#adminModal .modal-panel{text-align:left}#adminModal h2{color:#fff!important}
+.adm-box{border:1px solid rgba(190,175,255,.28);border-radius:16px;padding:12px;margin-bottom:10px}.adm-box b{display:block;margin-bottom:8px}
+#admStatus{font-weight:900;font-size:16px;border:2px solid var(--line)}#admStatus.live{border-color:#3fd6a2;color:#6df5c8}#admStatus.paused{border-color:#ff6fae;color:#ff8fc0}
+#adminModal input{width:100%;padding:11px;margin-bottom:8px;border-radius:12px;border:1px solid var(--line);background:#0005;color:#fff;font-weight:700}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.chips button{border:1px solid var(--line);border-radius:99px;background:none;color:#fff;font-size:12px;font-weight:800;padding:6px 11px}
+#admPlayers{max-height:190px;overflow-y:auto}#admPlayers button{display:flex;justify-content:space-between;width:100%;padding:9px 2px;border:0;border-bottom:1px solid var(--line);background:none;color:#fff;font-weight:700}
 </style>
 </head>
 <body>
@@ -2216,7 +2230,7 @@ button{transition:transform .14s ease,background-color .2s,color .2s}button:acti
     const homeEl = document.getElementById("home");
     { const fl = homeEl.querySelector(".floaters"), cols = THEME_KEYS.map(k => BLOCK_SKINS.classic.palette[k]);
       for (let i = 0; i < 14; i++) { const e = document.createElement("i"), p = cols[i % 7], sz = 22 + Math.random() * 30;
-        e.style.cssText = `left:${Math.random() * 100}%;width:${sz}px;height:${sz}px;animation-duration:${8 + Math.random() * 9}s;animation-delay:${-Math.random() * 12}s;background:linear-gradient(180deg,${p.light},${p.base} 45%);box-shadow:0 4px 0 ${p.dark}`; fl.appendChild(e); } }
+        e.style.cssText = `left:${(i * 5 % 14) * 7 + 1 + Math.random() * 3}%;width:${sz}px;height:${sz}px;animation-duration:18s;animation-delay:${-i * 18 / 14}s;background:linear-gradient(180deg,${p.light},${p.base} 45%);box-shadow:0 4px 0 ${p.dark}`; fl.appendChild(e); } }
     function showHome() {
       document.getElementById("hmBest").textContent = profile.best.toLocaleString();
       document.getElementById("hmLv").textContent = profile.level;
@@ -2502,6 +2516,84 @@ button{transition:transform .14s ease,background-color .2s,color .2s}button:acti
     const _lockOver = showGameOver;
     showGameOver = function () { _lockOver(); lockShop(); };
 
+    // ---- stats: counting numbers
+    function liveStats() {
+      [["stGames", profile.totalGames], ["stLines", profile.totalLines], ["stCombo", profile.maxCombo]].forEach(([id, n]) => {
+        let t0; const step = t => { t0 = t0 || t; const k = Math.min(1, (t - t0) / 600); $(id).textContent = Math.round(n * k).toLocaleString(); if (k < 1) requestAnimationFrame(step); };
+        requestAnimationFrame(step);
+      });
+    }
+    ["navStatsBtn", "modeBtn"].forEach(id => $(id).addEventListener("click", liveStats));
+
+    // ---- admin: status, games today, player finder, quick actions
+    (function () {
+      const panel = document.querySelector("#adminModal .modal-panel"), make = html => { const d = document.createElement("div"); d.innerHTML = html; return d.firstElementChild; };
+      const status = make('<div class="adm-box" id="admStatus">Checking status…</div>');
+      $("adminStatsGrid").before(status);
+      const games = make('<div class="adm-box" id="admGames">Games in last 24h: -</div>');
+      $("adminStatsGrid").after(games);
+      const finder = make('<div class="adm-box"><b>Find a player</b><input id="admSearch" placeholder="Name or Telegram ID"><div id="admPlayers"></div></div>');
+      games.after(finder);
+      const chips = (before, values, fn) => { const row = make('<div class="chips"></div>'); values.forEach(([label, v]) => { const b = make('<button type="button"></button>'); b.textContent = label; b.onclick = () => fn(v); row.appendChild(b); }); before.before(row); };
+      const banRow = make('<div class="chips"><button type="button" style="border-color:#ff6fae;color:#ff8fc0">Ban player</button><button type="button">Unban</button></div>');
+      $("admApplyPtsBtn").after(banRow);
+      [...banRow.children].forEach((b, n) => {
+        const label = b.textContent; let sure;
+        b.onclick = async () => {
+          const id = parseInt($("admTargetId").value, 10), banned = n === 0;
+          if (!id) return showToast("Pick a player first");
+          if (id === getMyTgId()) return showToast("You can’t ban yourself");
+          if (banned && !sure) { b.textContent = "Tap again to ban " + id; sure = setTimeout(() => { sure = null; b.textContent = label; }, 3000); return; }
+          clearTimeout(sure); sure = null; b.textContent = label;
+          try { await callBlockCraftApi("admin_set_ban", { targetId: id, banned }); showToast(banned ? "Player banned" : "Player unbanned"); }
+          catch (e) { showToast("Ban failed: " + e.message); }
+        };
+      });
+      chips($("admApplyPtsBtn"), [["+100", 100], ["+500", 500], ["+1000", 1000], ["-100", -100]], v => $("admDelta").value = v);
+      chips($("admMaintMsg"), [["Quick fix", "Quick fix in progress. Back in a few minutes."], ["Update", "A new update is on the way. Back soon!"]], v => $("admMaintMsg").value = v);
+      async function refreshStatus() {
+        status.className = "adm-box"; status.textContent = "Checking status…";
+        try {
+          const on = Boolean(((await callBlockCraftApi("get_maintenance")).maintenance || {}).enabled);
+          status.className = "adm-box " + (on ? "paused" : "live");
+          status.textContent = on ? "● Paused: players can’t play" : "● Live: players can play";
+          $("admPauseBtn").style.display = on ? "none" : ""; $("admResumeBtn").style.display = on ? "" : "none";
+        } catch (e) { status.textContent = "Status unknown: " + e.message; $("admPauseBtn").style.display = $("admResumeBtn").style.display = ""; }
+      }
+      let searchNo = 0;
+      async function findPlayers() {
+        if (!sb) return;
+        const mine = ++searchNo, term = $("admSearch").value.trim(), list = $("admPlayers");
+        let q = sb.from("players").select("tg_id,username,best_score").order("best_score", { ascending: false }).limit(20);
+        if (/^\d+$/.test(term)) q = q.eq("tg_id", term); else if (term) q = q.ilike("username", `%${term}%`);
+        const { data, error } = await q;
+        if (mine !== searchNo) return;
+        list.textContent = error ? "Couldn’t load players" : data && data.length ? "" : "No players found";
+        (data || []).forEach(p => {
+          const b = make('<button type="button"><span></span><span></span></button>');
+          b.children[0].textContent = p.username || p.tg_id; b.children[1].textContent = Number(p.best_score || 0).toLocaleString();
+          b.onclick = () => { $("admTargetId").value = p.tg_id; showToast("Selected " + (p.username || p.tg_id)); };
+          list.appendChild(b);
+        });
+      }
+      async function countGames() {
+        if (!sb) return;
+        const { count, error } = await sb.from("scores").select("tg_id", { count: "exact", head: true }).gte("created_at", new Date(Date.now() - DAY_MS).toISOString());
+        games.textContent = "Games in last 24h: " + (error ? "-" : count);
+      }
+      const refresh = () => { refreshStatus(); findPlayers(); countGames(); };
+      let timer; $("admSearch").oninput = () => { clearTimeout(timer); timer = setTimeout(findPlayers, 300); };
+      $("menuAdminBtn").addEventListener("click", refresh);
+      $("admRefreshBtn").addEventListener("click", refresh);
+      const pause = $("admPauseBtn"), doPause = pause.onclick, resume = $("admResumeBtn"), doResume = resume.onclick;
+      let armed;
+      pause.onclick = async () => {
+        if (!armed) { pause.textContent = "Tap again to pause"; armed = setTimeout(() => { armed = null; pause.textContent = "Pause Game"; }, 3000); return; }
+        clearTimeout(armed); armed = null; pause.textContent = "Pause Game"; await doPause(); refreshStatus();
+      };
+      resume.onclick = async () => { await doResume(); refreshStatus(); };
+    })();
+
     // ---- restart confirmation and first-time guide
     let pending = null;
     function guard(fn) {
@@ -2613,6 +2705,12 @@ button{transition:transform .14s ease,background-color .2s,color .2s}button:acti
       try {
         const result = await callBlockCraftApi("register");
         const player = result.player;
+        if (player && player.banned && !isAdminUser()) {
+          maintenanceActive = true;
+          document.getElementById("maintMsgTxt").textContent = "Your account has been banned.";
+          document.getElementById("maintenanceOverlay").classList.add("open");
+          return;
+        }
         const regBonus = player ? Number(player.bonus) || 0 : 0;
         if (regBonus) {
           profile.points = Math.max(0, profile.points + regBonus);
@@ -2622,6 +2720,11 @@ button{transition:transform .14s ease,background-color .2s,color .2s}button:acti
         queuePointsSync(true);
       } catch (e) {
         console.warn("Player registration failed:", e.message);
+        if (/suspended/i.test(e.message)) {
+          maintenanceActive = true;
+          document.getElementById("maintMsgTxt").textContent = "This account is suspended.";
+          document.getElementById("maintenanceOverlay").classList.add("open");
+        }
       }
     }
 
@@ -2683,7 +2786,7 @@ button{transition:transform .14s ease,background-color .2s,color .2s}button:acti
       const dt = Math.min(0.05, (now - prevTime) / 1000);
       prevTime = now;
       if (!game._paused) {
-        if (game.mode === "rush" && !game.gameOver) {
+        if (game.mode === "rush" && !game.gameOver && game.moved) {
           game.rushLeft -= dt;
           document.getElementById("rushTimerTxt").textContent = `${Math.max(0, Math.ceil(game.rushLeft))}s`;
           if (game.rushLeft <= 0) { game.rushLeft = 0; endGame(); }
