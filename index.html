@@ -305,6 +305,28 @@ button{transition:transform .14s ease,background-color .2s,color .2s}button:acti
 .chnode:nth-child(even){align-self:flex-end}.chnode i{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:900;font-size:18px;background:#a589ff}
 .chnode small{display:block;font-size:11px;color:#d8ceff}.chnode b{display:block}.chnode.done i{background:#ffd45c;color:#231600}.chnode:disabled{opacity:.45}
 .chnode:not(:last-child):after{content:"";position:absolute;top:100%;left:50%;height:13px;border-left:3px dashed #a589ff}
+
+#lbPodium .pod{animation:rise .6s cubic-bezier(.2,1.3,.4,1) both}#lbPodium .pod.p1{animation-delay:.05s}#lbPodium .pod.p2{animation-delay:.15s}#lbPodium .pod.p3{animation-delay:.25s}
+@keyframes rise{from{opacity:0;transform:translateY(40px)}}
+.crown{animation:bob 2s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-4px)}}
+#boardModal .lb-row{animation:slidein .4s both}@keyframes slidein{from{opacity:0;transform:translateX(24px)}}
+#boardModal .lb-row:nth-child(2){animation-delay:.05s}#boardModal .lb-row:nth-child(3){animation-delay:.1s}#boardModal .lb-row:nth-child(4){animation-delay:.15s}#boardModal .lb-row:nth-child(5){animation-delay:.2s}#boardModal .lb-row:nth-child(n+6){animation-delay:.25s}
+#questsModal h2,#rewardsModal h2,#statsModal h2,#shopModal h2,#campaignModal h2{font-size:21px;text-transform:none}#questsModal [data-close-modal],#rewardsModal [data-close-modal],#statsModal [data-close-modal],#shopModal [data-close-modal],#campaignModal [data-close-modal]{background:none;border:0;box-shadow:none;color:var(--sub)}#questsModal .shop-action:not(.equipped),#rewardsModal .shop-action:not(.equipped),#statsModal .shop-action:not(.equipped),#shopModal .shop-action:not(.equipped),#campaignModal .shop-action:not(.equipped){background:linear-gradient(#ffd45c,#eda128);border-bottom-color:#a56a12;color:#231600}
+#questsModal .item-list,#rewardsModal #rwMissions{gap:0}
+#questsModal .shop-card,#rewardsModal #rwMissions .shop-card{background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:13px 2px}
+#questsModal .shop-action:disabled,#rewardsModal #rwMissions .shop-action:disabled{background:none;border:0;color:var(--sub);filter:none;opacity:1;padding-right:0}
+#questsModal .quest-bar,#rewardsModal .quest-bar{height:5px;border-radius:9px;overflow:hidden}
+#questsModal .quest-fill,#rewardsModal .quest-fill{background:#a589ff}
+#questsModal .xp-wrap{background:none;padding:0 2px}#questsModal .xp-top{color:#fff}
+#rewardsModal .btn-glass:not([data-close-modal]),#rwClaimBtn{background:linear-gradient(#ffd45c,#eda128);color:#231600;border-bottom-color:#a56a12}
+#questsRewardsBtn{background:rgba(165,137,255,.18)}
+#statsModal .stat-card{background:none;border:0;box-shadow:none}
+#statsModal .action-stack{display:flex;flex-direction:column;gap:0}
+#statsModal .action-stack .btn-glass{background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;text-align:left;margin:0;padding:13px 2px}
+.nav-btn.locked{opacity:.35}
+#questsModal .item-list,#rewardsModal #rwMissions{gap:8px}
+#questsModal .shop-card,#rewardsModal #rwMissions .shop-card,#statsModal .action-stack .btn-glass,#statsModal .stat-card,#questsModal .xp-wrap{border:1px solid rgba(190,175,255,.28);border-radius:16px;padding:12px}
+#statsModal .action-stack{gap:8px}#questsModal .xp-wrap{margin-bottom:10px}
 </style>
 </head>
 <body>
@@ -441,7 +463,7 @@ button{transition:transform .14s ease,background-color .2s,color .2s}button:acti
   <!-- Quests & Streak Modal -->
   <div class="modal-backdrop" id="questsModal">
     <div class="modal-panel">
-      <h2>QUESTS &amp; STREAK</h2>
+      <h2>Quests</h2>
       <p class="sub" id="streakSub">Daily streak: 1 day</p>
       <div class="xp-wrap">
         <div class="xp-top"><span id="xpLvlTxt">Level 1</span><span id="xpNumTxt">0 / 250 XP</span></div>
@@ -488,7 +510,7 @@ button{transition:transform .14s ease,background-color .2s,color .2s}button:acti
   <!-- Stats & Modes Modal -->
   <div class="modal-backdrop" id="statsModal">
     <div class="modal-panel">
-      <h2>PLAYER STATS</h2>
+      <h2>Stats</h2>
       <p class="sub">Your personal Block Craft record.</p>
       <div class="stats-grid">
         <div class="stat-card"><div class="stat-label">Games</div><div class="stat-number" id="stGames">0</div></div>
@@ -583,7 +605,7 @@ button{transition:transform .14s ease,background-color .2s,color .2s}button:acti
   <!-- Campaign Chapters Picker Modal -->
   <div class="modal-backdrop" id="campaignModal">
     <div class="modal-panel">
-      <h2>CAMPAIGN CHAPTERS</h2>
+      <h2>Chapters</h2>
       <p class="sub">Pick a stage. Clear all Stars &amp; Gems to earn the bonus!</p>
       <div class="item-list" id="campaignList"></div>
       <button class="btn-glass" data-close-modal="campaignModal">Close</button>
@@ -592,7 +614,8 @@ button{transition:transform .14s ease,background-color .2s,color .2s}button:acti
 
   <script>
     const CONFIG = {
-      ADSGRAM_BLOCK_ID: "YOUR_ADSGRAM_BLOCK_ID",
+      ADSGRAM_BLOCK_ID: "69664",
+      ADSGRAM_DEBUG: true, // test ads; set to false before release
       SUPABASE_URL: "https://jligkkgvolegmznmcsbh.supabase.co",
       SUPABASE_ANON_KEY: "sb_publishable_LK_fd96aJ0YOZnMHdSduCw_5rCp4F-k",
       ADMIN_TG_ID: 5203775918, // Replace 0 with your numeric Telegram user ID from @userinfobot
@@ -611,7 +634,7 @@ button{transition:transform .14s ease,background-color .2s,color .2s}button:acti
 
     let adsgramController = null;
     if (window.Adsgram && CONFIG.ADSGRAM_BLOCK_ID !== "YOUR_ADSGRAM_BLOCK_ID") {
-      try { adsgramController = window.Adsgram.init({ blockId: CONFIG.ADSGRAM_BLOCK_ID }); } catch (e) {}
+      try { adsgramController = window.Adsgram.init({ blockId: CONFIG.ADSGRAM_BLOCK_ID, debug: CONFIG.ADSGRAM_DEBUG }); } catch (e) {}
     }
 
     let sb = null;
@@ -1383,7 +1406,7 @@ button{transition:transform .14s ease,background-color .2s,color .2s}button:acti
 
     function triggerAd(label, onComplete) {
       if (adsgramController) {
-        adsgramController.show().then(res => { if (res && res.done) onComplete(); }).catch(() => sound.vibrate("warning"));
+        adsgramController.show().then(res => { if (res && res.done) onComplete(); }).catch(() => { sound.vibrate("warning"); showToast("Ad not completed. Try again."); });
         return;
       }
       const modal = document.getElementById("adSimModal"), fill = document.getElementById("adSimFill"), secTxt = document.getElementById("adSimSec");
@@ -1593,6 +1616,15 @@ button{transition:transform .14s ease,background-color .2s,color .2s}button:acti
     });
     const photoById = {};
     let lbRows = [], lbFailed = false;
+    const lvById = {};
+    function put(id, html) { const el = document.getElementById(id); if (el._h !== html) { el._h = html; el.innerHTML = html; } }
+    function addExtras(ids) {
+      if (!sb || !ids.length) return;
+      const get = col => sb.from("players").select("tg_id," + col).in("tg_id", ids).then(r => r.data || [], () => []);
+      const each = (id, fn) => document.querySelectorAll(`#boardModal [data-id="${Number(id)}"]`).forEach(fn);
+      get("photo_url").then(d => d.forEach(x => { if (!x.photo_url) return; photoById[x.tg_id] = x.photo_url; each(x.tg_id, el => { const a = el.querySelector(".av"); if (a && !a.querySelector("img")) { const i = new Image(); i.referrerPolicy = "no-referrer"; i.onerror = () => i.remove(); i.src = x.photo_url; a.appendChild(i); } }); }));
+      get("level").then(d => d.forEach(x => { if (!x.level) return; lvById[x.tg_id] = x.level; each(x.tg_id, el => { if (el.querySelector(".lvl")) return; const t = document.createElement("span"); t.className = "lvl"; t.textContent = "Lv " + x.level; (el.querySelector("em") || el.querySelector(".av + span")).after(t); }); }));
+    }
     async function renderLeaderboard() {
       const list = document.getElementById("lbList");
       const subEl = document.getElementById("lbSub");
@@ -1663,23 +1695,18 @@ button{transition:transform .14s ease,background-color .2s,color .2s}button:acti
       lbRows = rows;
       if (lbTab === 'last' && !usedLive) rows = [];
       rows = rows.slice(0, lbTab === 'last' ? 3 : 30);
-      const lvById = {};
+      
       const photoIds = rows.map(r => Number(r.id)).filter(Boolean);
-      if (sb && photoIds.length) {
-        const get = col => sb.from("players").select("tg_id," + col).in("tg_id", photoIds).then(r => r.data || [], () => []);
-        const [pics, levels] = await Promise.all([get("photo_url"), get("level")]);
-        pics.forEach(x => { if (x.photo_url) photoById[x.tg_id] = x.photo_url; });
-        levels.forEach(x => lvById[x.tg_id] = x.level);
-      }
       const lv = r => { const n = Number(r.me ? profile.level : lvById[r.id]); return n ? `<span class="lvl">Lv ${n}</span>` : ""; };
       const esc = t => String(t == null ? "" : t).replace(/[&<>"'`]/g, c => "&#" + c.charCodeAt(0) + ";");
       const selfPhoto = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.photo_url) || "";
       const av = (n, id, me) => { const u = photoById[id] || (me ? selfPhoto : ""); return `<span class="av">${esc(String(n || "?")[0].toUpperCase())}${u ? `<img src="${esc(u)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : ""}</span>`; };
       const pod = [1, 0, 2].filter(i => rows[i]).map(i => { const r = rows[i]; return `<div class="pod p${i + 1} ${r.me ? "me" : ""}" data-id="${Number(r.id) || 0}">${i ? "" : '<svg class="crown" viewBox="0 0 32 22"><path d="M2 5l8 6 6-10 6 10 8-6-3 16H5z"/></svg>'}${av(r.name, r.id, r.me)}<em>${esc(r.name)}</em>${lv(r)}<div class="pl">${i + 1}<b>${Number(r.score).toLocaleString()}</b></div></div>`; }).join("");
       const rest = rows.slice(3).map((r, i) => `<div class="lb-row ${r.me ? "me" : ""}" data-id="${Number(r.id) || 0}"><span class="lb-rank">#${i + 4}</span>${av(r.name, r.id, r.me)}<span style="flex:1">${esc(r.name)}${lv(r)}</span><span>${Number(r.score).toLocaleString()}</span></div>`).join("");
-      document.getElementById("lbPodium").innerHTML = rows.length ? `<div class="podium">${pod}</div>` : "";
+      put("lbPodium", rows.length ? `<div class="podium">${pod}</div>` : "");
       lbFailed = !usedLive;
-      list.innerHTML = lbFailed ? `<p class="sub">Couldn’t load the leaderboard. Check your connection.</p><button class="btn-glass" onclick="document.querySelector('[data-lb-tab].active').click()">Try again</button>` : rows.length ? rest : `<p class="sub">${lbTab === "last" ? "No winners recorded for last week." : "No scores yet. Play a game to be first."}</p>`;
+      put("lbList", lbFailed ? `<p class="sub">Couldn’t load the leaderboard. Check your connection.</p><button class="btn-glass" onclick="document.querySelector('[data-lb-tab].active').click()">Try again</button>` : rows.length ? rest : `<p class="sub">${lbTab === "last" ? "No winners recorded for last week." : "No scores yet. Play a game to be first."}</p>`);
+      addExtras(photoIds);
     }
 
     document.getElementById("musicBtn").onclick = () => { sound.setMusicMuted(!sound.musicMuted); syncToggleButtons(); };
@@ -2451,6 +2478,30 @@ button{transition:transform .14s ease,background-color .2s,color .2s}button:acti
     });
     document.getElementById("reviveActionBtn").addEventListener("click", () => { if (chap()) { game.moveLimit = Math.max(game.moveLimit, game.moves + 10); chapHud(); } });
     document.getElementById("menuHomeBtn").addEventListener("click", () => { game.campaignStage = 0; chapHud(); });
+    document.getElementById("navBoardBtn").addEventListener("click", () => {
+      const els = document.querySelectorAll("#boardModal .pod, #boardModal .lb-row");
+      els.forEach(e => e.style.animation = "none"); void document.body.offsetWidth; els.forEach(e => e.style.animation = "");
+    });
+
+    // ---- shop is closed while a game is in progress
+    const shopBtn = document.getElementById("navShopBtn"), openShop = shopBtn.onclick;
+    const shopLocked = () => !!game.moved && !game.gameOver;
+    function lockShop() { shopBtn.classList.toggle("locked", shopLocked()); shopBtn.setAttribute("aria-disabled", shopLocked()); }
+    shopBtn.onclick = e => shopLocked() ? showToast("The shop opens when this game ends") : openShop.call(shopBtn, e);
+    const _lockDrop = commitDrop;
+    commitDrop = function (i, r, c) {
+      const was = game.moved; game.moved = true;
+      const ok = _lockDrop(i, r, c);
+      if (!ok) game.moved = was;
+      lockShop(); return ok;
+    };
+    const _lockStart = startFreshGame;
+    startFreshGame = function (mode) { const before = game.grid; _lockStart(mode); if (game.grid !== before) game.moved = false; lockShop(); };
+    const _lockUI = updateUI;
+    updateUI = function () { _lockUI(); lockShop(); };
+    const _lockOver = showGameOver;
+    showGameOver = function () { _lockOver(); lockShop(); };
+
     // ---- restart confirmation and first-time guide
     let pending = null;
     function guard(fn) {
@@ -2505,12 +2556,13 @@ button{transition:transform .14s ease,background-color .2s,color .2s}button:acti
       list.insertAdjacentHTML("beforeend", `<div class="rw-h lb-winners">Last week's winners</div>` + top.map((r, i) => `<div class="lb-row"><span class="lb-rank">${i + 1}</span><span style="flex:1">${esc(r.username)}</span><span>${Number(r.score).toLocaleString()}</span></div>`).join(""));
     }
     const _renderLbBase = renderLeaderboard;
-    const lbCache = {}, lbParts = ["lbPodium", "lbList", "youBar"];
+    const lbParts = ["lbPodium", "lbList", "youBar"];
+    let lbCache = {}; try { lbCache = JSON.parse(localStorage.getItem("bc_lb_v1")) || {}; } catch (e) {}
     renderLeaderboard = async function () {
       const key = lbTab + "_" + lbMode, saved = lbCache[key];
-      const restore = () => lbParts.forEach((id, i) => { $(id).innerHTML = saved[i]; });
+      const restore = () => lbParts.forEach((id, i) => id === "youBar" ? ($(id).innerHTML = saved[i]) : put(id, saved[i]));
       if (saved) { restore(); $("youBar").style.display = lbTab === "last" || !saved[2] ? "none" : "flex"; }
-      else { $("lbPodium").innerHTML = ""; $("youBar").style.display = "none"; $("lbList").innerHTML = '<div class="skel"></div>'.repeat(5); }
+      else { put("lbPodium", ""); $("youBar").style.display = "none"; put("lbList", '<div class="skel"></div>'.repeat(5)); }
       try {
         await _renderLbBase();
         if (key !== lbTab + "_" + lbMode) return renderLeaderboard();
@@ -2520,7 +2572,7 @@ button{transition:transform .14s ease,background-color .2s,color .2s}button:acti
           const k = lbRows.findIndex(r => r.me), small = $("youBar").querySelector("small");
           if (k > 0 && small) small.textContent = `${(lbRows[k - 1].score - lbRows[k].score + 1).toLocaleString()} more points to pass #${k}`;
         }
-        if (key === lbTab + "_" + lbMode) lbCache[key] = lbParts.map(id => $(id).innerHTML);
+        if (key === lbTab + "_" + lbMode) { lbCache[key] = lbParts.map(id => id === "youBar" ? $(id).innerHTML : $(id)._h || ""); try { localStorage.setItem("bc_lb_v1", JSON.stringify(lbCache)); } catch (e) {} }
       } catch (e) { console.warn("Leaderboard:", e.message); }
     };
     setTimeout(() => { if (!$("boardModal").classList.contains("open")) renderLeaderboard(); }, 1500);
