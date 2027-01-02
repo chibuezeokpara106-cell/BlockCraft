@@ -459,9 +459,6 @@ button{transition:transform .14s ease,background-color .2s,color .2s}button:acti
 <p id="lbSub"></p><div class="tab-row"><button class="tab-btn active" data-lb-tab="weekly">This week</button><button class="tab-btn" data-lb-tab="all">All-time</button><button class="tab-btn" data-lb-tab="last">Last week’s top 3</button></div><div class="tab-row"><button class="tab-btn active" data-lb-mode="zen">Zen</button><button class="tab-btn" data-lb-mode="daily">Daily</button><button class="tab-btn" data-lb-mode="rush">Rush</button></div>
 <div id="lbPodium"></div><div class="pg-body"><div class="item-list" id="lbList"></div></div>
 <div class="you-bar" id="youBar" style="display:none"></div></div></div>
-<div class="modal-backdrop over" id="howModal"><div class="modal-panel"><h2>How to play</h2>
-<p>Drag a block from the tray onto the board.</p><p>Fill a whole row or column to clear it. Clear several in a row for combos.</p><p>Clear lines that hold stars and gems to collect them.</p><p>The run ends when no block fits. Chapters also limit your moves.</p>
-<button class="btn-glass" data-close-modal="howModal">Got it</button></div></div>
 <div class="modal-backdrop over" id="askModal"><div class="modal-panel"><h2>Start over?</h2><p>Your current run will be lost.</p><button class="btn-glass" id="askYes">Start over</button><button class="btn-glass" id="askNo">Keep playing</button></div></div>
 <div class="modal-backdrop" id="winModal"><div class="modal-panel"><h2 id="winTitle"></h2><div class="wstars" id="winStars"></div><div id="winPts"></div>
 <button class="btn-glass" id="winNext"></button><button class="btn-glass" id="winHome">Chapters</button></div></div>
@@ -1669,10 +1666,10 @@ button{transition:transform .14s ease,background-color .2s,color .2s}button:acti
       const lvById = {};
       const photoIds = rows.map(r => Number(r.id)).filter(Boolean);
       if (sb && photoIds.length) {
-        try { const { data: pd } = await sb.from("players").select("tg_id,photo_url").in("tg_id", photoIds); (pd || []).forEach(p => { if (p.photo_url) photoById[p.tg_id] = p.photo_url; }); } catch (e) {}
-      }
-      if (sb && photoIds.length) {
-        try { const { data: ld } = await sb.from("players").select("tg_id,level").in("tg_id", photoIds); (ld || []).forEach(p => lvById[p.tg_id] = p.level); } catch (e) {}
+        const get = col => sb.from("players").select("tg_id," + col).in("tg_id", photoIds).then(r => r.data || [], () => []);
+        const [pics, levels] = await Promise.all([get("photo_url"), get("level")]);
+        pics.forEach(x => { if (x.photo_url) photoById[x.tg_id] = x.photo_url; });
+        levels.forEach(x => lvById[x.tg_id] = x.level);
       }
       const lv = r => { const n = Number(r.me ? profile.level : lvById[r.id]); return n ? `<span class="lvl">Lv ${n}</span>` : ""; };
       const esc = t => String(t == null ? "" : t).replace(/[&<>"'`]/g, c => "&#" + c.charCodeAt(0) + ";");
@@ -2462,17 +2459,12 @@ button{transition:transform .14s ease,background-color .2s,color .2s}button:acti
     }
     document.getElementById("askYes").onclick = () => { document.getElementById("askModal").classList.remove("open"); if (pending) pending(); pending = null; };
     document.getElementById("askNo").onclick = () => { pending = null; document.getElementById("askModal").classList.remove("open"); };
-    const showHow = () => document.getElementById("howModal").classList.add("open");
     ["menuRestartBtn", "playBtn", "pickZenBtn", "pickDailyBtn", "pickRushBtn"].forEach(id => {
       const b = document.getElementById(id), base = b.onclick;
       b.onclick = e => guard(() => {
         base.call(b, e);
-        if (id === "playBtn" && !profile.seenHow && homeEl.classList.contains("hide")) { profile.seenHow = true; saveProfile(); showHow(); }
       });
     });
-    const howBtn = document.createElement("button"); howBtn.className = "btn-glass"; howBtn.textContent = "How to play"; howBtn.onclick = showHow;
-    document.getElementById("menuHomeBtn").before(howBtn);
-
     // ---- Ranks: your exact rank with movement arrow + last week's winners ----
     async function renderYouBar() {
       const bar = $("youBar"), myId = getMyTgId();
@@ -2513,17 +2505,25 @@ button{transition:transform .14s ease,background-color .2s,color .2s}button:acti
       list.insertAdjacentHTML("beforeend", `<div class="rw-h lb-winners">Last week's winners</div>` + top.map((r, i) => `<div class="lb-row"><span class="lb-rank">${i + 1}</span><span style="flex:1">${esc(r.username)}</span><span>${Number(r.score).toLocaleString()}</span></div>`).join(""));
     }
     const _renderLbBase = renderLeaderboard;
+    const lbCache = {}, lbParts = ["lbPodium", "lbList", "youBar"];
     renderLeaderboard = async function () {
-      $("lbPodium").innerHTML = ""; $("youBar").style.display = "none";
-      $("lbList").innerHTML = '<div class="skel"></div>'.repeat(5);
+      const key = lbTab + "_" + lbMode, saved = lbCache[key];
+      const restore = () => lbParts.forEach((id, i) => { $(id).innerHTML = saved[i]; });
+      if (saved) { restore(); $("youBar").style.display = lbTab === "last" || !saved[2] ? "none" : "flex"; }
+      else { $("lbPodium").innerHTML = ""; $("youBar").style.display = "none"; $("lbList").innerHTML = '<div class="skel"></div>'.repeat(5); }
       try {
         await _renderLbBase();
-        if (lbFailed || lbTab === "last") return;
-        await renderYouBar();
-        const k = lbRows.findIndex(r => r.me), small = $("youBar").querySelector("small");
-        if (k > 0 && small) small.textContent = `${(lbRows[k - 1].score - lbRows[k].score + 1).toLocaleString()} more points to pass #${k}`;
+        if (key !== lbTab + "_" + lbMode) return renderLeaderboard();
+        if (lbFailed) { if (saved) restore(); return; }
+        if (lbTab !== "last" && $("boardModal").classList.contains("open")) {
+          await renderYouBar();
+          const k = lbRows.findIndex(r => r.me), small = $("youBar").querySelector("small");
+          if (k > 0 && small) small.textContent = `${(lbRows[k - 1].score - lbRows[k].score + 1).toLocaleString()} more points to pass #${k}`;
+        }
+        if (key === lbTab + "_" + lbMode) lbCache[key] = lbParts.map(id => $(id).innerHTML);
       } catch (e) { console.warn("Leaderboard:", e.message); }
     };
+    setTimeout(() => { if (!$("boardModal").classList.contains("open")) renderLeaderboard(); }, 1500);
 
     // ==================== ADMIN, REFERRALS & MAINTENANCE ====================
     async function initBackend() {
